@@ -6,6 +6,7 @@
     "UC0tSaXfJ_YIXshmvFlEsUcg": "قناة يمن شباب",
     "UCVo9mWfb0wnsQcj9bgpEPVQ": "قناة سبأ"
   },
+  "ignore_playlists": ["PLhGR99BvxnbyTVaZaXK0DJ3QcDnMlYk4Q", "PLVCrgW4RRY38adOLHQJO56A0USeqvdjk8"],
   "shows": [
     {"name": "دروب المرجلة", "tmdb": 248991, "seasons": [
       {"n": 1, "year": 2024, "playlist": "PLZ93HMstsHakvBY4dL8boYjCgxbwGF7D2"},
@@ -17,7 +18,6 @@
     {"name": "قضاء وقدر", "tmdb": 326238, "seasons": [{"n": 1, "year": 2026, "playlist": "PLIiUrMAo4hgQH3VVurxRPWAww7n9toM1v"}]},
     {"name": "عيال صالح", "tmdb": 326161, "seasons": [{"n": 1, "year": 2026, "playlist": "PLIiUrMAo4hgRoygcxVv8VDHM-H6rGERJi"}]},
     {"name": "درة", "seasons": [{"n": 1, "playlist": "PLhGR99BvxnbyoAR3k9_MwU-SWG7zdpqkH"}]},
-    {"name": "ماء الذهب", "seasons": [{"n": 1, "playlist": "PLhGR99BvxnbyTVaZaXK0DJ3QcDnMlYk4Q"}]},
     {"name": "خروج نهائي", "seasons": [{"n": 1, "playlist": "PLhGR99BvxnbzAe_2aaFWM7i9qJNb07z_s"}]},
     {"name": "مدهش", "seasons": [{"n": 1, "playlist": "PLhGR99Bvxnbxvzcoyi9UeIfTDLRCpKNgW"}]},
     {"name": "دكان جميلة", "seasons": [{"n": 1, "year": 2023, "playlist": "PLhGR99Bvxnbzf-dhLWMEl1FKFfpL8je6f"}]},
@@ -49,7 +49,6 @@
     {"name": "حلم وعلم", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY39aQ1slyj_EKU8xxKW2inyC"}]},
     {"name": "العالية", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY3--YltlyMJIC7Asq4R6fWd-"}]},
     {"name": "يا فرحة ما تمت", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY3_u-3MioAB-Lvq2cOQIanfL"}]},
-    {"name": "مشكلتك لها حل", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY38adOLHQJO56A0USeqvdjk8"}]},
     {"name": "الدلال", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY39LV6A26C5Rz6TYltHRUEjh"}]},
     {"name": "حالتي حالة", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY3_3vb1tOIVZ7UIKx79D3xqi"}]},
     {"name": "هفه", "seasons": [

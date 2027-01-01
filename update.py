@@ -14,8 +14,10 @@ DOCS, DB = ROOT / "docs", ROOT / "data" / "db.json"
 NOW = dt.datetime.now(dt.timezone.utc)
 MIN_SECONDS = 7 * 60
 SKIP = re.compile(r"ملخص|تسريب|كواليس|شيل[ةه]|مقطع|مقاطع|برومو|إعلان|اعلان|تشويق|لقطات|مقتطفات|أغني|اغني|أغاني|اغاني|اجمل|أجمل|برنامج|برامج|كرتون|لقاء|نشرة|مسلسلات|فيلم|بث مباشر")
-ORD = {"الاولي": 1, "الثانيه": 2, "الثالثه": 3, "الرابعه": 4, "الخامسه": 5, "السادسه": 6, "السابعه": 7,
-       "الثامنه": 8, "التاسعه": 9, "العاشره": 10}
+UNITS = {"اول": 1, "اولي": 1, "حادي": 1, "حاديه": 1, "واحد": 1, "واحده": 1, "ثاني": 2, "ثانيه": 2, "ثالث": 3, "ثالثه": 3,
+         "رابع": 4, "رابعه": 4, "خامس": 5, "خامسه": 5, "سادس": 6, "سادسه": 6, "سابع": 7, "سابعه": 7,
+         "ثامن": 8, "ثامنه": 8, "تاسع": 9, "تاسعه": 9, "عاشر": 10, "عاشره": 10}
+PARSER = 2  # raise this to re-read every playlist after changing how titles are read
 PARTS = {"الاول": 1, "الثاني": 2, "الثالث": 3, "الرابع": 4, "الخامس": 5, "السادس": 6}
 
 
@@ -30,12 +32,30 @@ def key(s):
 
 
 def episode_no(title):
+    """Number in digits ('الحلقة 05') or in words ('الحلقة الثامنة والعشرون' -> 28)."""
     t = norm(title)
-    m = re.search(r"(?:الحلقه|حلقه|ح)\s*(?:رقم\s*)?0*(\d{1,3})\b", t)
+    if re.search(r"الجزء \S+ من الحل", t):
+        return None
+    m = re.search(r"(?:الحل[قف]ه|حلقه)\s*(?:رقم\s*)?0*(\d{1,3})(?![\d])", t)
     if m:
         return int(m.group(1))
-    m = re.search(r"(?:الحلقه)\s+(\w+)", t)
-    return ORD.get(m.group(1)) if m else None
+    m = re.search(r"الحل[قف]ه\s+(.+)", t)
+    if not m:
+        return None
+    words = re.sub(r"\bو\s+", "و", re.sub(r"[\dA-Za-z]+", " ", m.group(1))).split()
+    if not words:
+        return None
+    first = re.sub(r"^ال", "", words[0])
+    tens = {"عشرون": 20, "عشرين": 20, "ثلاثون": 30, "ثلاثين": 30}
+    if first in tens:
+        return tens[first]
+    n = UNITS.get(first)
+    if n is None:
+        return None
+    nxt = words[1] if len(words) > 1 else ""
+    if re.fullmatch(r"(?:ال)?عشره?", nxt):
+        return n + 10
+    return n + tens.get(re.sub(r"^وال", "", nxt), 0) if nxt.startswith("وال") else n
 
 
 def year_of(title):
@@ -181,6 +201,11 @@ def main():
     cfg = json.loads((ROOT / "config.json").read_text("utf8"))
     db = json.loads(DB.read_text("utf8")) if DB.exists() else {"shows": {}, "playlists": {}}
     log, errors = [], []
+    if db.get("parser") != PARSER:
+        db["parser"], db["read"] = PARSER, []
+        for show in db["shows"].values():
+            for season in show["seasons"].values():
+                season["episodes"] = {e: v for e, v in season["episodes"].items() if v["src"] == "config"}
 
     def attempt(label, fn):
         try:
@@ -188,6 +213,10 @@ def main():
         except Exception as e:
             errors.append(f"{label}: {e}")
 
+    for pid in cfg.get("ignore_playlists", []):
+        k, n = db["playlists"].pop(pid, (None, None))
+        if k in db["shows"]:
+            db["shows"][k]["seasons"].pop(str(n), None)
     for c in cfg["shows"]:
         show = ensure_show(db, c["name"], c.get("tmdb"))
         for s in c["seasons"]:
@@ -199,7 +228,7 @@ def main():
     # New series playlists on the channels
     for cid, cname in cfg["channels"].items():
         for pid, title, _ in attempt(f"playlists {cname}", lambda: youtube(cid, "EglwbGF5bGlzdHPyBgQKAkIA")) or []:
-            if pid in db["playlists"] or not pid.startswith("PL") or "مسلسل" not in title or SKIP.search(title):
+            if pid in db["playlists"] or pid in cfg.get("ignore_playlists", []) or not pid.startswith("PL") or "مسلسل" not in title or SKIP.search(title):
                 continue
             name, n = show_name(title)
             if len(key(name)) < 3:

@@ -19,6 +19,14 @@ def test_titles():
         assert u.year_of(t) == year, (t, u.year_of(t))
 
 
+def test_numbers_in_words():
+    for t, n in [("الحلقة الأولى", 1), ("الحلقة العاشرة 4K", 10), ("الحلقة الحادية عشرة  4K", 11), ("الحلقة السابعة عشر | ناصر", 17),
+                 ("الحلقة الثامنة عشرة | حسن", 18), ("الحلقة العشرون", 20), ("الحلقة الحادية و العشرين 21", 21),
+                 ("الحلقة الخامسة والعشرون4k", 25), ("الحلقة التاسعة والعشرون4K", 29), ("الحلقة الثلاثون والأخيرة", 30),
+                 ("الحلفة العاشرة 10", 10), ("الحلقة الثامنة | الجزء الرابع من الحلقة", None), ("الحلقة الأخيرة", None)]:
+        assert u.episode_no("مسلسل س | " + t) == n, (t, u.episode_no("مسلسل س | " + t))
+
+
 def test_clips_are_skipped():
     for t in ["شيلة / حنين قلبي", "مسلسل دروب المرجلة 3 | ملخص الحلقة 29", "تسريب من الحلقة القادمة"]:
         assert not u.good(t, "40:00")
@@ -30,6 +38,6 @@ def test_same_name_spelled_differently():
 
 
 if __name__ == "__main__":
-    for f in [test_titles, test_clips_are_skipped, test_same_name_spelled_differently]:
+    for f in [test_titles, test_numbers_in_words, test_clips_are_skipped, test_same_name_spelled_differently]:
         f()
     print("ok")
