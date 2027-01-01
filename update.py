@@ -382,7 +382,7 @@ def build(db, cfg):
                            f"<h1>Yemen Shows</h1><p>Add this address in Nuvio:</p><code>{cfg['base_url']}/manifest.json</code>")
     if len(files) < 20 and (DOCS / "manifest.json").exists():
         return
-    for old in [p for p in DOCS.rglob("*") if p.is_file() and str(p.relative_to(DOCS)) not in files]:
+    for old in [p for p in DOCS.rglob("*") if p.is_file() and p.relative_to(DOCS).parts[0] != "pick" and str(p.relative_to(DOCS)) not in files]:
         old.unlink()
     for rel, text in files.items():
         p = DOCS / rel
