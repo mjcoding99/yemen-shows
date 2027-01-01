@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help Me Choose</title>
+<link rel="icon" href="../poster.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Cairo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f6efff;--dim:#b7a8d6;--night:#0a0616;--yes:#37e0c8;--no:#ff5fa8;--mid:#c58bff}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{min-height:100svh;background:radial-gradient(70rem 40rem at 50% -8rem,#3b1d72,transparent 70%),var(--night);color:var(--ink);font:500 1.05rem/1.5 Montserrat,Cairo,system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:1.2rem clamp(1rem,4vw,3rem)}
+header b{font-weight:800}
+main{flex:1;display:grid;place-items:center;padding:1rem clamp(1rem,4vw,3rem) 3rem}
+button,.go{font:700 1.05rem/1.2 Montserrat,Cairo,sans-serif;color:var(--ink);background:none;border:2px solid var(--c,var(--mid));border-radius:1rem;padding:1rem 1.4rem;cursor:pointer;text-decoration:none;text-align:center;transition:background .15s,box-shadow .15s}
+button:hover,.go:hover{background:color-mix(in srgb,var(--c,var(--mid)) 22%,transparent);box-shadow:0 0 1.6rem color-mix(in srgb,var(--c,var(--mid)) 45%,transparent)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.plain{border:0;color:var(--dim);font-weight:500;font-size:1rem;padding:.6rem .8rem}
+.plain:hover{box-shadow:none;color:var(--ink)}
+.ask{width:min(44rem,100%);text-align:center}
+.ask h1{font-weight:800;font-size:clamp(2rem,6vw,3.6rem);line-height:1.12;text-wrap:balance;min-height:2.3em;display:grid;place-items:center}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:2rem 0 1rem}
+.answers button{font-size:clamp(1.3rem,4vw,1.9rem);font-weight:800;padding:clamp(1.6rem,6vw,3rem) 1rem;border-width:3px;border-radius:1.4rem}
+.left{color:var(--dim);margin-top:1.4rem;font-variant-numeric:tabular-nums}
+.pick{width:min(62rem,100%);display:grid;grid-template-columns:minmax(0,20rem) 1fr;gap:clamp(1.2rem,4vw,3rem);align-items:center}
+.pick img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:1.2rem;box-shadow:0 1.5rem 4rem #000a;background:#1b0f38}
+.pick h1{font-weight:800;font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.12;text-wrap:balance}
+.facts{color:var(--dim);margin:.6rem 0 1rem}
+.about{max-width:60ch}
+.acts{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.6rem 0 .6rem}
+.go{--c:var(--yes);background:var(--yes);color:#04211c}
+.go:hover{background:#7cf3e2}
+.hint{color:var(--dim);font-size:.95rem;max-width:52ch}
+footer{padding:1rem;text-align:center;color:#8d7fae;font-size:.85rem}
+@media(max-width:640px){.pick{grid-template-columns:1fr}.pick img{width:min(13rem,60%)}.acts>*{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><b>Help Me Choose</b><button class="plain" id="over" hidden>Start over</button></header>
+<main id="app" aria-live="polite"><p>Loading titles…</p></main>
+<footer>Titles and posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+<script>
+const app=document.getElementById('app'),over=document.getElementById('over'),YEAR=new Date().getFullYear();
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e};
+const has=k=>t=>t.k.includes(k);
+let seen=new Set;try{seen=new Set(JSON.parse(localStorage.seen||'[]'))}catch{}
+const KINDS=[['comedy','Do you want to laugh?'],['action','In the mood for action?'],['heist','How about a heist?'],['crime','Want a crime story?'],['thriller','Something tense?'],
+['mystery','Want a mystery to solve?'],['horror','Want to be scared?'],['scifi','Any interest in sci-fi?'],['fantasy','Magic and fantasy?'],['adventure','Up for an adventure?'],
+['romance','Want a love story?'],['truestory','Should it be a true story?'],['history','Something about history or war?'],['superhero','Superheroes?'],['sports','Something about sports?'],
+['documentary','Want a documentary?'],['drama','Ready for a serious drama?'],['anime','How about anime?']];
+// Opening questions: [id, text, [answer, colour, filter]...]
+const FIRST=[
+['type','Movie or show?',['Movie','yes',t=>t.t=='m'],['Show','no',t=>t.t=='s']],
+['lang','Arabic or English?',['Arabic','yes',t=>t.l=='ar'],['English','no',t=>t.l=='en']],
+['kids','Are kids watching too?',['Yes','yes',t=>t.k.includes('family')&&!['horror','thriller','crime'].some(k=>t.k.includes(k))],['No','no',()=>true]],
+['anim','Do you want something animated?',['Yes','yes',t=>t.a],['No','no',t=>!t.a]]];
+let all=[],steps=[],shown=new Set;
+const pool=()=>all.filter(t=>!seen.has(t.id)&&steps.every(s=>s.f(t)));
+const asked=id=>steps.some(s=>s.id==id);
+function next(){
+  const p=pool();
+  for(const q of FIRST)if(!asked(q[0])){const n=q.slice(2).map(a=>p.filter(a[2]).length);if(n.every(x=>x>=3))return q}
+  const kinds=steps.filter(s=>s.kind),yes=kinds.filter(s=>s.yes).length;
+  if(yes<2&&kinds.length<6&&p.length>8){
+    // ask whatever splits what's left best, with a little luck so it isn't the same every time
+    const c=KINDS.filter(([k])=>!asked(k)).map(([k,text])=>{const n=p.filter(has(k)).length;return{k,text,n,w:Math.min(n,p.length-n)*(.6+Math.random())}}).filter(x=>x.n>=3&&p.length-x.n>=3).sort((a,b)=>b.w-a.w)[0];
+    if(c)return[c.k,c.text,['Yes','yes',has(c.k)],['No','no',t=>!t.k.includes(c.k)],true];
+  }
+  if(!asked('new')){const f=t=>t.y>=YEAR-10,n=p.filter(f).length;if(n>=3&&p.length-n>=3)return['new','Something from the last 10 years?',['Yes','yes',f],['No, older','no',t=>!f(t)]]}
+  return null}
+function ask(){
+  const q=next();over.hidden=!steps.length;
+  if(!q)return show();
+  const answer=(f,yes)=>{steps.push({id:q[0],f,yes,kind:q[4]});ask()};
+  const mk=a=>{const b=el('button',{type:'button',onclick:()=>answer(a[2],a[1]=='yes')},a[0]);b.style.setProperty('--c',`var(--${a[1]})`);return b};
+  const first=mk(q[2]);
+  app.replaceChildren(el('section',{className:'ask'},el('h1',{},q[1]),el('div',{className:'answers'},first,mk(q[3])),
+    el('button',{type:'button',className:'plain',onclick:()=>answer(()=>true,false)},"Doesn't matter"),
+    steps.length?el('button',{type:'button',className:'plain',onclick:()=>{steps.pop();ask()}},'Back'):null,
+    el('p',{className:'left'},`${pool().length} titles left`)));
+  first.focus({preventScroll:true})}
+function show(){
+  let p=pool().filter(t=>!shown.has(t.id));if(!p.length){shown.clear();p=pool()}
+  if(!p.length)return app.replaceChildren(el('section',{className:'ask'},el('h1',{},'Nothing left that fits'),el('button',{type:'button',onclick:restart},'Start over')));
+  const t=p[Math.random()*p.length|0];shown.add(t.id);
+  const type=t.t=='m'?'movie':'series',phone=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  const url=phone?`nuvio://meta?type=${type}&id=${encodeURIComponent(t.id)}`:`https://web.nuvio.tv/details/${type}/${t.id}`;
+  const facts=[t.y||'',t.m?`${t.m} min`:'',t.s?`${t.s} season${t.s>1?'s':''}`:'',t.r?`★ ${t.r}`:''].filter(Boolean).join('  ·  ');
+  const copy=el('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(t.n);copy.textContent='Copied'}catch{copy.textContent=t.n}}},'Copy the name');
+  const go=el('a',{className:'go',href:url,target:phone?'':'_blank',rel:'noopener'},phone?'Open in Nuvio':'Watch on Nuvio web');
+  app.replaceChildren(el('article',{className:'pick'},el('img',{src:`https://image.tmdb.org/t/p/w500${t.p}`,alt:''}),
+    el('div',{},el('h1',{dir:'auto'},t.n),el('p',{className:'facts'},facts),el('p',{className:'about',dir:'auto'},t.d+(t.d.length>=330?'…':'')),
+      el('div',{className:'acts'},go,el('button',{type:'button',onclick:show},'Pick another'),phone?null:copy),
+      el('button',{type:'button',className:'plain',onclick:()=>{seen.add(t.id);try{localStorage.seen=JSON.stringify([...seen])}catch{}show()}},"I've seen it"),
+      steps.length?el('button',{type:'button',className:'plain',onclick:()=>{steps.pop();ask()}},'Change my last answer'):null,
+      phone?null:el('p',{className:'hint'},'Using the PC app? Copy the name, then paste it into Search in Nuvio.'))));
+  over.hidden=false;go.focus({preventScroll:true})}
+function restart(){steps=[];shown.clear();ask()}
+over.onclick=restart;
+fetch('titles.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{all=d;ask()}).catch(()=>{app.replaceChildren(el('section',{className:'ask'},el('h1',{},"The titles didn't load"),el('button',{type:'button',onclick:()=>location.reload()},'Try again')))});
+</script>
+</html>
