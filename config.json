@@ -1,0 +1,59 @@
+{
+  "base_url": "https://mjcoding99.github.io/yemen-shows",
+  "channels": {
+    "UC3K-xZI5mdH4YRwk1hJb00Q": "قناة السعيدة",
+    "UCuP3I0KTQqLR0z9GT6mls9w": "قناة المهرية",
+    "UC0tSaXfJ_YIXshmvFlEsUcg": "قناة يمن شباب",
+    "UCVo9mWfb0wnsQcj9bgpEPVQ": "قناة سبأ"
+  },
+  "shows": [
+    {"name": "دروب المرجلة", "tmdb": 248991, "seasons": [
+      {"n": 1, "year": 2024, "playlist": "PLZ93HMstsHakvBY4dL8boYjCgxbwGF7D2"},
+      {"n": 2, "year": 2025, "playlist": "PLZ93HMstsHamhUTecVo12Y7sW4qbd7Ry_"},
+      {"n": 3, "year": 2026, "playlist": "PLZ93HMstsHaldCQellnqPsezFYuq1yyQC", "extra": {"29": "GwO4NZQz-mk"}}]},
+    {"name": "الزوجة السابعة", "tmdb": 314373, "seasons": [{"n": 1, "year": 2026, "playlist": "PLZ93HMstsHakPZvHgiCivOUUECDiJVo_t"}]},
+    {"name": "الضايعة", "tmdb": 314355, "seasons": [{"n": 1, "year": 2026, "playlist": "PLhGR99BvxnbzPiLx82i4RkjVkNohbrFq9"}]},
+    {"name": "لصوص العمارة", "tmdb": 314353, "seasons": [{"n": 1, "year": 2026, "playlist": "PLVCrgW4RRY38ntfVeRNS8gM_ZFkP_a-KP"}]},
+    {"name": "قضاء وقدر", "tmdb": 326238, "seasons": [{"n": 1, "year": 2026, "playlist": "PLIiUrMAo4hgQH3VVurxRPWAww7n9toM1v"}]},
+    {"name": "عيال صالح", "tmdb": 326161, "seasons": [{"n": 1, "year": 2026, "playlist": "PLIiUrMAo4hgRoygcxVv8VDHM-H6rGERJi"}]},
+    {"name": "درة", "seasons": [{"n": 1, "playlist": "PLhGR99BvxnbyoAR3k9_MwU-SWG7zdpqkH"}]},
+    {"name": "ماء الذهب", "seasons": [{"n": 1, "playlist": "PLhGR99BvxnbyTVaZaXK0DJ3QcDnMlYk4Q"}]},
+    {"name": "خروج نهائي", "seasons": [{"n": 1, "playlist": "PLhGR99BvxnbzAe_2aaFWM7i9qJNb07z_s"}]},
+    {"name": "مدهش", "seasons": [{"n": 1, "playlist": "PLhGR99Bvxnbxvzcoyi9UeIfTDLRCpKNgW"}]},
+    {"name": "دكان جميلة", "seasons": [{"n": 1, "year": 2023, "playlist": "PLhGR99Bvxnbzf-dhLWMEl1FKFfpL8je6f"}]},
+    {"name": "عيال المرحوم", "seasons": [{"n": 1, "playlist": "PLhGR99Bvxnbz00jIARiMdBuZpkKbFyc1n"}]},
+    {"name": "العشة", "seasons": [{"n": 1, "playlist": "PLhGR99BvxnbzlZ9U0QIVGDFnlScyVfub8"}]},
+    {"name": "رحلة ذهاب", "seasons": [{"n": 1, "playlist": "PLhGR99Bvxnby5i3b4tZ6URLp0cS1pJMKQ"}]},
+    {"name": "عيال قحطان", "seasons": [{"n": 1, "playlist": "PLhGR99Bvxnbx_pzQ8b6JQVzS8i7kijU2H"}]},
+    {"name": "على الطاير", "seasons": [{"n": 1, "playlist": "PLZ93HMstsHalJ1za0pTdPIJ6q4g3qXG9W"}]},
+    {"name": "لقمة حلال", "seasons": [{"n": 1, "year": 2024, "playlist": "PLZ93HMstsHanbV0J56EcrlrMKg6Det6YU"}]},
+    {"name": "خارج التغطية", "seasons": [{"n": 1, "year": 2023, "playlist": "PLZ93HMstsHak9gofrGv8qU-J6yOSpxF2R"}]},
+    {"name": "ربيع المخا", "seasons": [{"n": 1, "year": 2022, "playlist": "PLZ93HMstsHakU1GPbECpCDvb5VRo6qR7t"}]},
+    {"name": "مخلف صعيب", "seasons": [{"n": 1, "year": 2021, "playlist": "PLZ93HMstsHanbUUKjAhQCXWNJTucHhq22"}]},
+    {"name": "خلف الشمس", "seasons": [{"n": 1, "year": 2021, "playlist": "PLZ93HMstsHanfMWnyVWUZ8ADQcg3yNgab"}]},
+    {"name": "غربة البن", "seasons": [{"n": 2, "year": 2020, "playlist": "PLZ93HMstsHanMeQZPf7vwmZHQPPOdRLtz"}]},
+    {"name": "فرصة أخيرة", "seasons": [{"n": 1, "playlist": "PLZ93HMstsHan-d4tiQT0FF8iaIyN-QeBg"}]},
+    {"name": "على أيش", "seasons": [
+      {"n": 1, "year": 2019, "playlist": "PLZ93HMstsHamO4y1TaWMtzJxR08hsI_W4"},
+      {"n": 2, "year": 2020, "playlist": "PLZ93HMstsHakHacutEAX-tIESg1BEJ1j3"}]},
+    {"name": "الشطارة في امعماره", "seasons": [{"n": 1, "year": 2019, "playlist": "PLZ93HMstsHaklPjPDDd371YlR_o-0Ns-2"}]},
+    {"name": "مع ورور", "seasons": [{"n": 1, "year": 2019, "playlist": "PLZ93HMstsHanF7Wv-dxFS7BKmV8hrQeuH"}]},
+    {"name": "سكر زيادة", "seasons": [{"n": 1, "year": 2018, "playlist": "PLZ93HMstsHamccOPwzYEShxcfJ5Ceep_0"}]},
+    {"name": "حاوي لاوي", "seasons": [
+      {"n": 1, "playlist": "PLZ93HMstsHakc-d_ptD1FYO6l_Cl_3FYr"},
+      {"n": 2, "year": 2018, "playlist": "PLZ93HMstsHameLh5DrNKHoGWksLH4dnb8"}]},
+    {"name": "حصل خير", "seasons": [{"n": 1, "year": 2017, "playlist": "PLZ93HMstsHakK-EpQ2xNaU1NMHQCUuiYG"}]},
+    {"name": "حكاوي وبلاوي", "seasons": [{"n": 1, "year": 2016, "playlist": "PLZ93HMstsHalWF7iBYwP88VbtSIExBTMw"}]},
+    {"name": "الصهير صابر", "seasons": [{"n": 3, "year": 2016, "playlist": "PLZ93HMstsHanOveyXHTAEC4EfUQWnut9A"}]},
+    {"name": "أبواب مغلقة", "seasons": [{"n": 1, "playlist": "PLZ93HMstsHam0AicNz6ctczDYEQDytauT"}]},
+    {"name": "حلم وعلم", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY39aQ1slyj_EKU8xxKW2inyC"}]},
+    {"name": "العالية", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY3--YltlyMJIC7Asq4R6fWd-"}]},
+    {"name": "يا فرحة ما تمت", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY3_u-3MioAB-Lvq2cOQIanfL"}]},
+    {"name": "مشكلتك لها حل", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY38adOLHQJO56A0USeqvdjk8"}]},
+    {"name": "الدلال", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY39LV6A26C5Rz6TYltHRUEjh"}]},
+    {"name": "حالتي حالة", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY3_3vb1tOIVZ7UIKx79D3xqi"}]},
+    {"name": "هفه", "seasons": [
+      {"n": 1, "playlist": "PLVCrgW4RRY3_uhP9WAJ9nSr3c6X7LIXkJ"},
+      {"n": 2, "playlist": "PLVCrgW4RRY39K7zTHpX0J5hDk6E-obRKs"}]}
+  ]
+}
