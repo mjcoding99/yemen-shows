@@ -3,10 +3,10 @@
 
 Each folder in Nuvio (English Movies, Arabic Shows...) is one catalog, and each kind
 (Comedy, Heist...) is one of its filters. Plain catalogs work in every Nuvio app.
-"Ask Me Questions" asks instead: on a web page (web/play.html), or inside the TV and
-phone apps with nuvio:// links, which the desktop app can't open.
+"Ask Me Questions" asks instead, on a web page (web/play.html). Nuvio's Samsung and
+desktop apps can't open one add-on page from another, so TVs show a QR code for it.
 """
-import datetime as dt, json, random, sys, urllib.parse
+import datetime as dt, json, random, sys
 from concurrent.futures import ThreadPoolExecutor
 
 import update as u
@@ -134,69 +134,6 @@ FOLDERS = {  # catalog: (name, type, lists it uses)
 PICKS = 3
 
 
-def page_link(pid, kind="movie"):
-    return "nuvio://meta?" + urllib.parse.urlencode({"type": kind, "id": pid})
-
-
-def button(label, url, note=""):
-    return {"name": label, "title": note, "description": note, "externalUrl": url}
-
-
-def questions(emit, lists):
-    """Questions as pages inside Nuvio, for the TV and phone apps. Returns the first one."""
-    def page(pid, name, about, buttons, **more):
-        meta = {"id": pid, "type": "movie", "name": name, "description": about,
-                "poster": f"{BASE}/poster.png", "background": f"{BASE}/back.png", **more}
-        emit(f"meta/movie/{pid}", {"meta": meta})
-        emit(f"stream/movie/{pid}", {"streams": buttons})
-        return meta
-
-    def has(prefix):
-        return any(k.startswith(prefix) for k in lists)
-
-    def only_look(prefix):
-        """'.live' when there is nothing to ask about animation, else ''."""
-        looks = [k for k in ("live", "animated") if has(f"{prefix}.{k}.")]
-        return "." + looks[0] if len(looks) == 1 else ""
-
-    how = "Press Play, then choose your answer."
-    start = page("pick:start", "Ask Me Questions", "Answer a few quick questions and get one thing to watch. Press Play to start.",
-                 [button("💻 On a computer: start here", f"{BASE}/play/", "Opens the questions in your browser"),
-                  button("🎬 On TV or phone: I want a movie", page_link("pick:movie")),
-                  button("📺 On TV or phone: I want a show", page_link("pick:series"))])
-    for kind, noun in (("movie", "movie"), ("series", "show")):
-        page(f"pick:{kind}", "Arabic or English?", f"You chose a {noun}. {how}",
-             [button(t, page_link(f"pick:{kind}.{l}" + only_look(f"{kind}.{l}"))) for l, t in (("ar", "🌙 Arabic"), ("en", "🔤 English")) if has(f"{kind}.{l}.")])
-        for lang, lname in (("ar", "Arabic"), ("en", "English")):
-            looks = [(k, t) for k, t in (("live", "🎥 Live Action"), ("animated", "🎨 Animated")) if has(f"{kind}.{lang}.{k}.")]
-            if len(looks) > 1:
-                page(f"pick:{kind}.{lang}", "Animated or live action?", f"{lname} {noun}. {how}",
-                     [button(t, page_link(f"pick:{kind}.{lang}.{k}")) for k, t in looks])
-            for look, _ in looks:
-                branch = f"{kind}.{lang}.{look}"
-                choices = []
-                for key in [*KINDS, "anime"]:
-                    titles = lists.get(f"{branch}.{key}")
-                    if titles:
-                        label = "🍥 Anime" if key == "anime" else KINDS[key][0]
-                        choices.append(button(label, page_link(f"pick:{branch}.{key}.{random.randrange(len(titles))}")))
-                page(f"pick:{branch}", "What kind?", f"{lname} {'animated ' if look == 'animated' else ''}{noun}. {how}", choices)
-                for key in [*KINDS, "anime"]:
-                    titles = lists.get(f"{branch}.{key}") or []
-                    for i, t in enumerate(titles):
-                        facts = [f"{t['seasons']} season" + "s" * (t["seasons"] != 1) if t["seasons"] else "", f"{t['mins']} min" if t["mins"] else "",
-                                 f"★ {t['score']}" if t["score"] else ""]
-                        about = "Your pick! Press Play to open it or get a different one.\n" + " · ".join(f for f in facts if f) + "\n\n" + t["about"]
-                        page(f"pick:{branch}.{key}.{i}", t["name"], about, [
-                            button(f"▶️ Watch {t['name']}", page_link(t["id"], t["type"]), "Opens its page"),
-                            button("🔄 Pick another", page_link(f"pick:{branch}.{key}.{(i + 1) % len(titles)}")),
-                            button("🎭 Change the kind", page_link(f"pick:{branch}")),
-                            button("↩️ Start over", page_link("pick:start"))],
-                            releaseInfo=t["year"], genres=t["genres"], poster=f"{IMG}w500{t['poster']}",
-                            background=f"{IMG}w1280{t['back']}" if t["back"] else f"{BASE}/back.png")
-    return start
-
-
 def label(key):
     return "Anime" if key == "anime" else KINDS[key][0].split(" ", 1)[1]
 
@@ -252,14 +189,20 @@ def build(pool):
             catalogs.append({"type": kind, "id": cid, "name": "Pick",  # Nuvio shows "Pick · Heist" on the tab
                               "extra": [{"name": "genre", "isRequired": True, "options": list(options)}],
                              "extraSupported": ["genre"], "extraRequired": ["genre"]})
-    start = questions(emit, lists)
+    # One page for the web quiz: the poster is a QR code for TVs, the button is for computers and phones
+    about = "Scan the code with your phone and answer a few questions. On a computer or phone, press Play and choose Start."
+    start = {"id": "pick:start", "type": "movie", "name": "Ask Me Questions", "description": about,
+             "poster": f"{BASE}/scan.png", "posterShape": "poster", "background": f"{BASE}/scan-back.png"}
+    emit("meta/movie/pick:start", {"meta": start})
+    emit("stream/movie/pick:start", {"streams": [{"name": "Start", "title": "Computer or phone only. On a TV, scan the code instead.",
+                                                  "description": "Computer or phone only. On a TV, scan the code instead.", "externalUrl": f"{BASE}/play/"}]})
     emit("catalog/movie/questions/genre=Start", {"metas": [{k: start[k] for k in ("id", "type", "name", "poster", "description")}]})
     catalogs.append({"type": "movie", "id": "questions", "name": "Questions", "extra": [{"name": "genre", "isRequired": True, "options": ["Start"]}],
                      "extraSupported": ["genre"], "extraRequired": ["genre"]})
     emit("play/titles", quiz_data(lists))
     files["play/index.html"] = (u.ROOT / "web" / "play.html").read_text("utf8")
     res = [{"name": n, "types": ["movie"], "idPrefixes": ["pick:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "3.0.0", "name": "Help Me Choose",
+    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "3.1.0", "name": "Help Me Choose",
                       "description": "Can't decide? Pick a kind and get three random things to watch.", "logo": f"{BASE}/poster.png",
                       "types": ["movie", "series"], "resources": ["catalog", *res], "catalogs": catalogs})
     for p in OUT.rglob("*.json"):

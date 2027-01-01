@@ -94,7 +94,7 @@ function show(){
       el('div',{className:'acts'},go,el('button',{type:'button',onclick:show},'Pick another'),phone?null:copy),
       el('button',{type:'button',className:'plain',onclick:()=>{seen.add(t.id);try{localStorage.seen=JSON.stringify([...seen])}catch{}show()}},"I've seen it"),
       steps.length?el('button',{type:'button',className:'plain',onclick:()=>{steps.pop();ask()}},'Change my last answer'):null,
-      phone?null:el('p',{className:'hint'},'Using the PC app? Copy the name, then paste it into Search in Nuvio.'))));
+      el('p',{className:'hint'},phone?'Watching on the TV? Search for this name in Nuvio there. Or open it here and add it to your Library, then find it in Library on the TV.':'Using the PC app? Copy the name, then paste it into Search in Nuvio.'))));
   over.hidden=false;go.focus({preventScroll:true})}
 function restart(){steps=[];shown.clear();ask()}
 over.onclick=restart;

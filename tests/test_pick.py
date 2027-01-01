@@ -1,5 +1,5 @@
 """Every kind in the manifest must have a file with three different titles."""
-import json, pathlib, sys, tempfile, urllib.parse
+import json, pathlib, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import pick
 
@@ -20,17 +20,6 @@ for c in json.loads(files["manifest.json"])["catalogs"]:
         n += 1
 assert n == 26, n
 
-# in-app questions: every answer leads to a page that exists
-seen, todo = set(), ["pick:start"]
-while todo:
-    pid = todo.pop()
-    if pid in seen:
-        continue
-    seen.add(pid)
-    assert f"meta/movie/{pid}.json" in files, pid
-    for b in json.loads(files[f"stream/movie/{pid}.json"])["streams"]:
-        q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(b["externalUrl"]).query))
-        if q.get("id", "").startswith("pick:"):
-            todo.append(q["id"])
-assert len(seen) == sum(f.startswith("meta/") for f in files)
-print("ok", n, "kinds", len(seen), "question pages")
+assert json.loads(files["stream/movie/pick:start.json"])["streams"][0]["externalUrl"].startswith("https://")
+assert len(json.loads(files["play/titles.json"])) == 6
+print("ok", n, "kinds")
