@@ -168,6 +168,18 @@ def quiz_data(lists):
     return [{**x, "k": sorted(x["k"])} for x in out.values()]
 
 
+def write(root, files, ours):
+    """Write what changed and drop files matching `ours` that are no longer made."""
+    for p in list(root.glob(ours)):
+        if str(p.relative_to(root)) not in files:
+            p.unlink()
+    for rel, text in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if not p.exists() or p.read_text("utf8") != text:
+            p.write_text(text, "utf8")
+
+
 def build(pool):
     files, lists, catalogs = {}, pool["lists"], []
 
@@ -191,9 +203,9 @@ def build(pool):
                              "extraSupported": ["genre"], "extraRequired": ["genre"]})
     # The questions are answered in Nuvio's Search (ask.py), so this poster only says how to start
     import ask
-    files.update(ask.build(quiz_data(lists), pool.get("made", "")))
-    catalogs += [{"type": k, "id": "ask", "name": "Help Me Choose", "extra": [{"name": "search", "isRequired": True}],
-                  "extraSupported": ["search"], "extraRequired": ["search"]} for k in ("movie", "series")]
+    steps = ask.build(quiz_data(lists), pool.get("made", ""))
+    files.update({k: v for k, v in steps.items() if k.startswith("meta/")})
+    write(u.DOCS if OUT == u.DOCS / "pick" else OUT, {k: v for k, v in steps.items() if k.startswith("catalog/")}, "catalog/*/ask/*.json")
     about = "Open Search and type qq. Add a Y or an N to answer each question, for example qqyn, until you see your picks."
     start = {"id": "pick:start", "type": "movie", "name": "Ask Me Questions", "description": about,
              "poster": f"{BASE}/ask/start.png", "posterShape": "poster", "background": f"{BASE}/back.png"}
@@ -206,17 +218,10 @@ def build(pool):
     emit("play/titles", quiz_data(lists))
     files["play/index.html"] = (u.ROOT / "web" / "play.html").read_text("utf8")
     res = [{"name": n, "types": ["movie"], "idPrefixes": ["pick:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "3.2.0", "name": "Help Me Choose",
+    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "3.3.0", "name": "Help Me Choose",
                       "description": "Can't decide? Pick a kind and get three random things to watch.", "logo": f"{BASE}/poster.png",
                       "types": ["movie", "series"], "resources": ["catalog", *res], "catalogs": catalogs})
-    for p in OUT.rglob("*.json"):
-        if str(p.relative_to(OUT)) not in files:
-            p.unlink()
-    for rel, text in files.items():
-        p = OUT / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        if not p.exists() or p.read_text("utf8") != text:
-            p.write_text(text, "utf8")
+    write(OUT, files, "**/*.json")
     return files
 
 

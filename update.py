@@ -369,20 +369,23 @@ def build(db, cfg):
     emit("catalog/series/yemen-all", {"metas": [p[2] for p in previews]})
     prefixes = ["yemen:", "tmdb:"] + sorted(imdb_ids)
     emit("manifest", {
-        "id": "com.mjcoding99.yemenshows", "version": "1.0.1", "name": "Yemen Shows",
+        "id": "com.mjcoding99.yemenshows", "version": "1.1.0", "name": "Yemen Shows",
         "description": "Yemeni series, linked to the episodes their channels publish on YouTube.",
-        "logo": "https://flagcdn.com/w320/ye.png", "types": ["series"],
+        "logo": "https://flagcdn.com/w320/ye.png", "types": ["series", "movie"],
         "resources": ["catalog", {"name": "meta", "types": ["series"], "idPrefixes": prefixes},
                       {"name": "stream", "types": ["series"], "idPrefixes": prefixes}],
         "catalogs": [{"type": "series", "id": "yemen-latest", "name": "Yemeni Ramadan"},
-                     {"type": "series", "id": "yemen-all", "name": "Yemeni Shows"}],
+                     {"type": "series", "id": "yemen-all", "name": "Yemeni Shows"},
+                     # Help Me Choose's questions (ask.py): listed here because this add-on is first, so they top the Search results
+                     *({"type": t, "id": "ask", "name": "Help Me Choose", "extra": [{"name": "search", "isRequired": True}],
+                        "extraSupported": ["search"], "extraRequired": ["search"]} for t in ("movie", "series"))],
         "behaviorHints": {"configurable": False}})
     files[".nojekyll"] = ""
     files["index.html"] = ("<!doctype html><meta charset=utf-8><title>Yemen Shows</title><body style='font:16px system-ui;max-width:40em;margin:3em auto'>"
                            f"<h1>Yemen Shows</h1><p>Add this address in Nuvio:</p><code>{cfg['base_url']}/manifest.json</code>")
     if len(files) < 20 and (DOCS / "manifest.json").exists():
         return
-    for old in [p for p in DOCS.rglob("*") if p.is_file() and p.relative_to(DOCS).parts[0] != "pick" and str(p.relative_to(DOCS)) not in files]:
+    for old in [p for p in DOCS.rglob("*") if p.is_file() and p.relative_to(DOCS).parts[0] != "pick" and p.parent.name != "ask" and str(p.relative_to(DOCS)) not in files]:
         old.unlink()
     for rel, text in files.items():
         p = DOCS / rel
