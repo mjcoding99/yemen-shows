@@ -12,7 +12,7 @@ import update as u
 
 OUT, POOL = u.DOCS / "pick", u.ROOT / "data" / "pick.json"
 BASE = json.loads((u.ROOT / "config.json").read_text("utf8"))["base_url"] + "/pick"
-VERSION, KEEP, FEWEST, MAX_AGE = 1, 25, 6, dt.timedelta(days=7)
+VERSION, KEEP, FEWEST, MAX_AGE = 2, 25, 6, dt.timedelta(days=7)
 IMG = "https://image.tmdb.org/t/p/"
 
 # key: (button, movie filter, show filter). "kw:" looks a TMDB keyword up by name.
@@ -103,7 +103,8 @@ def make_pool():
         for lang in ("en", "ar"):
             for look in ("live", "animated"):
                 for key in (ANIMATED if look == "animated" else KINDS):
-                    if key == "anime" and lang == "ar":
+                    # TMDB only has a few obscure shorts for Arabic animated movies
+                    if lang == "ar" and (key == "anime" or (kind, look) == ("movie", "animated")):
                         continue
                     found = discover(kind, lang, look == "animated", key, keywords)[:KEEP]
                     if len(found) >= FEWEST:
@@ -145,16 +146,22 @@ def build(pool):
     def has(prefix):
         return any(k.startswith(prefix) for k in lists)
 
+    def only_look(prefix):
+        """'.live' when there is nothing to ask about animation, else ''."""
+        looks = [k for k in ("live", "animated") if has(f"{prefix}.{k}.")]
+        return "." + looks[0] if len(looks) == 1 else ""
+
     how = "Press Play, then choose your answer."
     start = page("pick:start", "Help Me Choose", "Answer a few quick questions and get one thing to watch.\n\nFirst: a movie or a show? " + how,
                  [button("🎬 Movie", page_link("pick:movie")), button("📺 Show", page_link("pick:series"))])
     for kind, noun in (("movie", "movie"), ("series", "show")):
         page(f"pick:{kind}", "Arabic or English?", f"You chose a {noun}. {how}",
-             [button(t, page_link(f"pick:{kind}.{l}")) for l, t in (("ar", "🌙 Arabic"), ("en", "🔤 English")) if has(f"{kind}.{l}.")])
+             [button(t, page_link(f"pick:{kind}.{l}" + only_look(f"{kind}.{l}"))) for l, t in (("ar", "🌙 Arabic"), ("en", "🔤 English")) if has(f"{kind}.{l}.")])
         for lang, lname in (("ar", "Arabic"), ("en", "English")):
             looks = [(k, t) for k, t in (("live", "🎥 Live Action"), ("animated", "🎨 Animated")) if has(f"{kind}.{lang}.{k}.")]
-            page(f"pick:{kind}.{lang}", "Animated or live action?", f"{lname} {noun}. {how}",
-                 [button(t, page_link(f"pick:{kind}.{lang}.{k}")) for k, t in looks])
+            if len(looks) > 1:
+                page(f"pick:{kind}.{lang}", "Animated or live action?", f"{lname} {noun}. {how}",
+                     [button(t, page_link(f"pick:{kind}.{lang}.{k}")) for k, t in looks])
             for look, _ in looks:
                 branch = f"{kind}.{lang}.{look}"
                 choices = []
