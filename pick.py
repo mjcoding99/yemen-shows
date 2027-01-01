@@ -149,7 +149,7 @@ def build(pool):
     def emit(path, obj):
         files[path + ".json"] = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
-    for cid, (name, kind, prefix) in FOLDERS.items():
+    for cid, (_, kind, prefix) in FOLDERS.items():
         # "Surprise Me" first: it's the quickest way out of not deciding
         options = {label(k): lists[f"{prefix}.{k}"] for k in ["any", *[k for k in KINDS if k != "any"], "anime"] if f"{prefix}.{k}" in lists}
         if cid == "animated-shows" and "series.ar.animated.any" in lists:
@@ -161,9 +161,10 @@ def build(pool):
             shown |= {t["id"] for t in chosen}
             emit(f"catalog/{kind}/{cid}/genre={opt}", {"metas": [preview(t) for t in chosen]})
         if options:
-            catalogs.append({"type": kind, "id": cid, "name": name, "extra": [{"name": "genre", "isRequired": True, "options": list(options)}],
+            catalogs.append({"type": kind, "id": cid, "name": "Pick",  # Nuvio shows "Pick · Heist" on the tab
+                              "extra": [{"name": "genre", "isRequired": True, "options": list(options)}],
                              "extraSupported": ["genre"], "extraRequired": ["genre"]})
-    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "2.0.0", "name": "Help Me Choose",
+    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "2.0.1", "name": "Help Me Choose",
                       "description": "Can't decide? Pick a kind and get three random things to watch.", "logo": f"{BASE}/poster.png",
                       "types": ["movie", "series"], "resources": ["catalog"], "catalogs": catalogs})
     for p in OUT.rglob("*.json"):
