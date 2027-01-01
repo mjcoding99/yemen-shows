@@ -20,7 +20,7 @@ jobs:
       - if: github.event_name == 'workflow_dispatch'
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: python3 tests/ids.py && python3 tests/check_embeds.py
+        run: python3 tests/channels.py "طيور الجنة قناة أسرتنا|Osratouna tv|طيور الجنة Toyor Al Janah|Toyor Baby|Luna TV قناة لونا|Karameesh TV كراميش|Adam Wa Mishmish آدم ومشمش|Spacetoon سبيستون|CoComelon Arabic كوكوميلون بالعربية|Peppa Pig Arabic بيبا بيج|Masha and the Bear Arabic ماشا والدب|Blippi Arabic بليبي بالعربي|Majid Kids TV ماجد|Sesame Street Arabic Ahlan Simsim أهلا سمسم|افتح يا سمسم Iftah Ya Simsim|Super Simple Arabic|Pocoyo Arabic بوكويو|Omar and Hana Arabic عمر وهناء|Cartoon Network Arabic كرتون نتورك بالعربية|Zad kids تعلم الحروف العربية للاطفال|Baraem براعم|Ms Rachel Toddler Learning Videos|CoComelon Nursery Rhymes|Super Simple Songs|Sesame Street|Blippi|Peppa Pig Official|Numberblocks|Alphablocks|Bluey Official|Pocoyo English|PBS KIDS|Little Baby Bum|Masha and the Bear|Omar & Hana English|Zain and Dania One4Kids|Miniminter Muslim|Hey Bear Sensory|Paw Patrol Official|Daniel Tiger’s Neighborhood|Steve and Maggie|Thomas & Friends|Curious George Official|Storybots Netflix Jr|Bob the Builder"
       - name: Find new shows and episodes
         id: find
         continue-on-error: true
