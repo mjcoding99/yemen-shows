@@ -11,7 +11,7 @@ pick.OUT = pathlib.Path(tempfile.mkdtemp())
 files = pick.build(pool)
 n = 0
 for c in json.loads(files["manifest.json"])["catalogs"]:
-    if c["id"] == "questions":
+    if c["id"] in ("questions", "ask"):
         continue
     for o in c["extra"][0]["options"]:
         assert o.replace(" ", "").replace("-", "").isalpha(), o
@@ -23,3 +23,23 @@ assert n == 26, n
 assert json.loads(files["stream/movie/pick:start.json"])["streams"][0]["externalUrl"].startswith("https://")
 assert len(json.loads(files["play/titles.json"])) == 6
 print("ok", n, "kinds")
+
+# Every path through the Search questions must end in picks, with no missing step
+import ask
+steps = {"m": "movie", "s": "series"}
+def titles():
+    k = list(ask.MOODS) + ["family"]
+    return [{"id": f"tt{i}", "t": "ms"[i % 2], "l": "ar" if i % 3 == 0 else "en", "a": i % 5 == 0, "y": 1990 + i % 37, "k": [k[i % 19], k[i * 7 % 19]], "n": f"T{i}", "p": "/p", "d": "", "r": 7} for i in range(1200)]
+def walk(files, code, depth=0):
+    """-> (number of endings, most questions asked)"""
+    found = [m for kind in steps.values() for m in json.loads(files.get(f"catalog/{kind}/ask/search={code}.json", '{"metas":[]}'))["metas"]]
+    assert found, code
+    assert f"catalog/movie/ask/search={code.capitalize()}.json" in files or f"catalog/series/ask/search={code.capitalize()}.json" in files
+    if any(m["id"].startswith("tt") for m in found):
+        return 1, depth
+    assert len(found) == 1 and f"meta/movie/{found[0]['id']}.json" in files, code
+    a, b = walk(files, code + "y", depth + 1), walk(files, code + "n", depth + 1)
+    return a[0] + b[0], max(a[1], b[1])
+paths, longest = walk(ask.build(titles(), "x"), ask.START)
+assert paths > 20 and longest <= 11, (paths, longest)
+print("ok", paths, "ways through the questions, at most", longest)

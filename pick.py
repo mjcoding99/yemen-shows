@@ -189,20 +189,24 @@ def build(pool):
             catalogs.append({"type": kind, "id": cid, "name": "Pick",  # Nuvio shows "Pick · Heist" on the tab
                               "extra": [{"name": "genre", "isRequired": True, "options": list(options)}],
                              "extraSupported": ["genre"], "extraRequired": ["genre"]})
-    # One page for the web quiz: the poster is a QR code for TVs, the button is for computers and phones
-    about = "Scan the code with your phone and answer a few questions. On a computer or phone, press Play and choose Start."
+    # The questions are answered in Nuvio's Search (ask.py), so this poster only says how to start
+    import ask
+    files.update(ask.build(quiz_data(lists), pool.get("made", "")))
+    catalogs += [{"type": k, "id": "ask", "name": "Help Me Choose", "extra": [{"name": "search", "isRequired": True}],
+                  "extraSupported": ["search"], "extraRequired": ["search"]} for k in ("movie", "series")]
+    about = "Open Search and type qq. Add a Y or an N to answer each question, for example qqyn, until you see your picks."
     start = {"id": "pick:start", "type": "movie", "name": "Ask Me Questions", "description": about,
-             "poster": f"{BASE}/scan.png", "posterShape": "poster", "background": f"{BASE}/scan-back.png"}
+             "poster": f"{BASE}/ask/start.png", "posterShape": "poster", "background": f"{BASE}/back.png"}
     emit("meta/movie/pick:start", {"meta": start})
-    emit("stream/movie/pick:start", {"streams": [{"name": "Start", "title": "Computer or phone only. On a TV, scan the code instead.",
-                                                  "description": "Computer or phone only. On a TV, scan the code instead.", "externalUrl": f"{BASE}/play/"}]})
+    emit("stream/movie/pick:start", {"streams": [{"name": "Start", "title": "Web version, for a computer or phone. On a TV, use Search.",
+                                                  "description": "Web version, for a computer or phone. On a TV, use Search.", "externalUrl": f"{BASE}/play/"}]})
     emit("catalog/movie/questions/genre=Start", {"metas": [{k: start[k] for k in ("id", "type", "name", "poster", "description")}]})
     catalogs.append({"type": "movie", "id": "questions", "name": "Questions", "extra": [{"name": "genre", "isRequired": True, "options": ["Start"]}],
                      "extraSupported": ["genre"], "extraRequired": ["genre"]})
     emit("play/titles", quiz_data(lists))
     files["play/index.html"] = (u.ROOT / "web" / "play.html").read_text("utf8")
     res = [{"name": n, "types": ["movie"], "idPrefixes": ["pick:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "3.1.0", "name": "Help Me Choose",
+    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "3.2.0", "name": "Help Me Choose",
                       "description": "Can't decide? Pick a kind and get three random things to watch.", "logo": f"{BASE}/poster.png",
                       "types": ["movie", "series"], "resources": ["catalog", *res], "catalogs": catalogs})
     for p in OUT.rglob("*.json"):
