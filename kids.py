@@ -11,7 +11,7 @@ import update as u
 from pick import write
 
 OUT, DB = u.DOCS / "kids", u.ROOT / "data" / "kids.json"
-IMG, VERSION = "https://image.tmdb.org/t/p/", 1
+IMG, VERSION = "https://image.tmdb.org/t/p/", 2
 # slug: (channel id, name, about)
 ARABIC = {
     "toyor": ("UCozAuGJZ5MPoijz8IE_1Gtw", "طيور الجنة", "أناشيد وأغاني للأطفال"),
@@ -36,7 +36,6 @@ ENGLISH = {
     "sesame": ("UCoookXUzPciGrEZEXmh4Jjg", "Sesame Street", "Elmo, Cookie Monster and friends"),
     "bluey": ("UCVzLLZkDuFGAE2BGdBuBNBg", "Bluey", "Bluey, Bingo and the family"),
     "peppa": ("UCAOtE1V7Ots4DjM8JLlrYgg", "Peppa Pig", "Peppa and her family"),
-    "danieltiger": ("UCDqgSnRMGVx3dP4sn3ATZMA", "Daniel Tiger", "Gentle stories about feelings"),
     "heybear": ("UCtf9cFBJkHVAf2qMqF01xYg", "Hey Bear Sensory", "Bright shapes and music for babies"),
     "pocoyo": ("UC34mvxbzl-tk5AXpFaQksWg", "Pocoyo", "Pocoyo and his friends"),
     "numberblocks": ("UCPlwvN0w4qFSP1FllALB92w", "Numberblocks", "Learn to count"),
@@ -45,15 +44,21 @@ ENGLISH = {
     "littlebabybum": ("UCKAqou7V9FAWXpZd9xtOg3Q", "Little Baby Bum", "Nursery rhymes"),
     "omarhana": ("UC178EmfQAV3OT-UpuO6WUMg", "Omar & Hana", "Islamic songs and cartoons in English"),
     "masha": ("UCu59yAFE8fM0sVNTipR4edw", "Masha and the Bear", "Masha's adventures"),
-    "pbskids": ("UCrNnk0wFBnCS1awGjq_ijGQ", "PBS KIDS", "Learning shows"),
+    "pbskids": ("UCrNnk0wFBnCS1awGjq_ijGQ", "PBS KIDS", "Daniel Tiger, Elmo and other learning shows"),
     "george": ("UCu7IDy0y-ZA0qaG51wrQY6w", "Curious George", "A curious little monkey"),
     "pawpatrol": ("UCSVSJ1OCSv5ClFgKFTHIDew", "PAW Patrol", "Rescue pups"),
     "thomas": ("UC0qrcKuayvbMtPj-WXNFylA", "Thomas & Friends", "Trains on Sodor")}
 SKIP = re.compile(r"trailer|teaser|unboxing|🔴|\blive\b|24/7|بث مباشر|halloween|scary|horror|zombie|هالوين|رعب|مخيف", re.I)
 
+# Rated for children, but spooky, violent or not clearly for kids
+LEAVE_OUT = {"The Nightmare Before Christmas", "Frankenweenie", "The Black Cauldron", "A Christmas Carol", "Diary of a Wimpy Kid", "Rango", "Hotel Transylvania",
+             "The Hunchback of Notre Dame", "The Hunchback of Notre Dame II", "Aaahh!!! Real Monsters", "Coyote vs. Acme", "All Dogs Go to Heaven", "Mars Needs Moms",
+             "Transformers: Animated", "James and the Giant Peach", "Atlantis: The Lost Empire", "Rise of the Guardians", "Lightyear", "Fantastic Mr. Fox",
+             "قطعة 13", "إبن الشركة", "ممكن لحظة", "Farhat The Black Skorpion", "تونس 2050", "شديد وتمام", "الأزهر"}
 
-def videos(uploads, limit):
-    found = u.youtube("VL" + uploads, pages=2)
+
+def videos(uploads, limit, lang):
+    found = u.youtube("VL" + uploads, pages=2, lang=lang)
     return [v for v in found if 90 <= u.seconds(v[2]) <= 3 * 3600 and not SKIP.search(v[1])][:limit]
 
 
@@ -62,7 +67,7 @@ def channel(slug, cid, old):
     out = {}
     for season, prefix, n in (("1", "UULP", 50), ("2", "UULF", 30)):
         try:
-            got = videos(prefix + cid[2:], n)
+            got = videos(prefix + cid[2:], n, ("ar", "YE") if slug in ARABIC else ("en", "US"))
         except Exception as e:
             print(slug, prefix, e)
             got = []
@@ -91,7 +96,7 @@ def titles(kind, pages, ok, lang="en-US", **q):
         except Exception:
             return None
     with ThreadPoolExecutor(8) as ex:
-        found = [d for d in ex.map(one, dict.fromkeys(ids)) if d and ok(d)]
+        found = [d for d in ex.map(one, dict.fromkeys(ids)) if d and ok(d) and (d.get("title") or d.get("name")) not in LEAVE_OUT]
     return [{"id": (d.get("external_ids") or {}).get("imdb_id") or f"tmdb:{d['id']}", "type": "movie" if kind == "movie" else "series",
              "name": d.get("title") or d.get("name"), "poster": f"{IMG}w500{d['poster_path']}", "posterShape": "poster",
              "releaseInfo": (d.get("release_date") or d.get("first_air_date") or "")[:4], "description": d.get("overview") or "",
@@ -170,7 +175,7 @@ def main():
     db = json.loads(DB.read_text("utf8")) if DB.exists() else {}
     today = str(u.NOW.date())
     if db.get("version") != VERSION:
-        db = {"version": VERSION, "channels": db.get("channels", {}), "lists": {}}
+        db = {"version": VERSION, "channels": {}, "lists": {}}
     if db.get("day") != today:
         for slug, (cid, *_) in {**ARABIC, **ENGLISH}.items():
             try:

@@ -113,9 +113,9 @@ def walk(x):
             yield from walk(v)
 
 
-def youtube(browse_id, params=None, pages=1):
+def youtube(browse_id, params=None, pages=1, lang=("ar", "YE")):
     """Items of a YouTube page as [id, title, badge text]."""
-    ctx = {"client": {"clientName": "WEB", "clientVersion": f"2.{NOW:%Y%m%d}.00.00", "hl": "ar", "gl": "YE"}}
+    ctx = {"client": {"clientName": "WEB", "clientVersion": f"2.{NOW:%Y%m%d}.00.00", "hl": lang[0], "gl": lang[1]}}
     body = {"context": ctx, "browseId": browse_id, **({"params": params} if params else {})}
     out, seen = [], set()
     for _ in range(pages):
