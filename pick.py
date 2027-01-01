@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Builds "Help Me Choose": an add-on that asks a few questions and picks a title.
+"""Builds "Help Me Choose": an add-on with a few random picks for every kind of title.
 
-Every question is a page whose links are the answers (nuvio:// links open another
-page inside Nuvio). Result pages stay the same between runs; each run only moves
-where every list starts, so the first pick changes without rewriting everything.
+Each folder in Nuvio (English Movies, Arabic Shows...) is one catalog, and each kind
+(Comedy, Heist...) is one of its filters. Plain catalogs work in every Nuvio app.
 """
-import datetime as dt, json, random, sys, urllib.parse
+import datetime as dt, json, random, sys
 from concurrent.futures import ThreadPoolExecutor
 
 import update as u
@@ -122,82 +121,58 @@ def make_pool():
     return {"version": VERSION, "made": str(u.NOW.date()), "lists": pool}
 
 
-def page_link(pid, kind="movie"):
-    return "nuvio://meta?" + urllib.parse.urlencode({"type": kind, "id": pid})
+FOLDERS = {  # catalog: (name, type, lists it uses)
+    "en-movies": ("English Movies", "movie", "movie.en.live"),
+    "en-shows": ("English Shows", "series", "series.en.live"),
+    "ar-movies": ("Arabic Movies", "movie", "movie.ar.live"),
+    "ar-shows": ("Arabic Shows", "series", "series.ar.live"),
+    "animated-movies": ("Animated Movies", "movie", "movie.en.animated"),
+    "animated-shows": ("Animated Shows", "series", "series.en.animated"),
+}
+PICKS = 3
 
 
-def button(label, url, note=""):
-    return {"name": label, "title": note, "description": note, "externalUrl": url}
+def label(key):
+    return "Anime" if key == "anime" else KINDS[key][0].split(" ", 1)[1]
+
+
+def preview(t):
+    facts = [f"{t['seasons']} season" + "s" * (t["seasons"] != 1) if t["seasons"] else "", f"{t['mins']} min" if t["mins"] else ""]
+    return {"id": t["id"], "type": t["type"], "name": t["name"], "poster": f"{IMG}w500{t['poster']}", "posterShape": "poster",
+            "releaseInfo": t["year"], "genres": t["genres"], "description": " · ".join([f for f in facts if f] + ([t["about"]] if t["about"] else [])),
+            **({"imdbRating": str(t["score"])} if t["score"] else {}), **({"background": f"{IMG}w1280{t['back']}"} if t["back"] else {})}
 
 
 def build(pool):
-    files, lists = {}, pool["lists"]
+    files, lists, catalogs = {}, pool["lists"], []
 
     def emit(path, obj):
         files[path + ".json"] = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
-    def page(pid, name, about, buttons, **more):
-        meta = {"id": pid, "type": "movie", "name": name, "description": about,
-                "poster": f"{BASE}/poster.png", "background": f"{BASE}/back.png", **more}
-        emit(f"meta/movie/{pid}", {"meta": meta})
-        emit(f"stream/movie/{pid}", {"streams": buttons})
-        return meta
-
-    def has(prefix):
-        return any(k.startswith(prefix) for k in lists)
-
-    def only_look(prefix):
-        """'.live' when there is nothing to ask about animation, else ''."""
-        looks = [k for k in ("live", "animated") if has(f"{prefix}.{k}.")]
-        return "." + looks[0] if len(looks) == 1 else ""
-
-    how = "Press Play, then choose your answer."
-    start = page("pick:start", "Help Me Choose", "Answer a few quick questions and get one thing to watch.\n\nFirst: a movie or a show? " + how,
-                 [button("🎬 Movie", page_link("pick:movie")), button("📺 Show", page_link("pick:series"))])
-    for kind, noun in (("movie", "movie"), ("series", "show")):
-        page(f"pick:{kind}", "Arabic or English?", f"You chose a {noun}. {how}",
-             [button(t, page_link(f"pick:{kind}.{l}" + only_look(f"{kind}.{l}"))) for l, t in (("ar", "🌙 Arabic"), ("en", "🔤 English")) if has(f"{kind}.{l}.")])
-        for lang, lname in (("ar", "Arabic"), ("en", "English")):
-            looks = [(k, t) for k, t in (("live", "🎥 Live Action"), ("animated", "🎨 Animated")) if has(f"{kind}.{lang}.{k}.")]
-            if len(looks) > 1:
-                page(f"pick:{kind}.{lang}", "Animated or live action?", f"{lname} {noun}. {how}",
-                     [button(t, page_link(f"pick:{kind}.{lang}.{k}")) for k, t in looks])
-            for look, _ in looks:
-                branch = f"{kind}.{lang}.{look}"
-                choices = []
-                for key in [*KINDS, "anime"]:
-                    titles = lists.get(f"{branch}.{key}")
-                    if titles:
-                        label = "🍥 Anime" if key == "anime" else KINDS[key][0]
-                        choices.append(button(label, page_link(f"pick:{branch}.{key}.{random.randrange(len(titles))}")))
-                page(f"pick:{branch}", "What kind?", f"{lname} {'animated ' if look == 'animated' else ''}{noun}. {how}", choices)
-                for key in [*KINDS, "anime"]:
-                    titles = lists.get(f"{branch}.{key}") or []
-                    for i, t in enumerate(titles):
-                        facts = [f"{t['seasons']} season" + "s" * (t["seasons"] != 1) if t["seasons"] else "", f"{t['mins']} min" if t["mins"] else "",
-                                 f"★ {t['score']}" if t["score"] else ""]
-                        about = "Your pick! Press Play to open it or get a different one.\n" + " · ".join(f for f in facts if f) + "\n\n" + t["about"]
-                        page(f"pick:{branch}.{key}.{i}", t["name"], about, [
-                            button(f"▶️ Watch {t['name']}", page_link(t["id"], t["type"]), "Opens its page"),
-                            button("🔄 Pick another", page_link(f"pick:{branch}.{key}.{(i + 1) % len(titles)}")),
-                            button("🎭 Change the kind", page_link(f"pick:{branch}")),
-                            button("↩️ Start over", page_link("pick:start"))],
-                            releaseInfo=t["year"], genres=t["genres"], poster=f"{IMG}w500{t['poster']}",
-                            background=f"{IMG}w1280{t['back']}" if t["back"] else f"{BASE}/back.png")
-    emit("catalog/movie/pick", {"metas": [{k: start[k] for k in ("id", "type", "name", "poster", "description")}]})
-    res = [{"name": n, "types": ["movie"], "idPrefixes": ["pick:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "1.0.0", "name": "Help Me Choose",
-                      "description": "Answers a few questions with one thing to watch.", "logo": f"{BASE}/poster.png",
-                      "types": ["movie"], "resources": ["catalog", *res],
-                      "catalogs": [{"type": "movie", "id": "pick", "name": "Can't Decide?"}]})
+    for cid, (name, kind, prefix) in FOLDERS.items():
+        # "Surprise Me" first: it's the quickest way out of not deciding
+        options = {label(k): lists[f"{prefix}.{k}"] for k in ["any", *[k for k in KINDS if k != "any"], "anime"] if f"{prefix}.{k}" in lists}
+        if cid == "animated-shows" and "series.ar.animated.any" in lists:
+            options["Arabic"] = lists["series.ar.animated.any"]
+        shown = set()
+        for opt, titles in options.items():
+            fresh = [t for t in titles if t["id"] not in shown]
+            chosen = random.sample(fresh if len(fresh) >= PICKS else titles, PICKS)
+            shown |= {t["id"] for t in chosen}
+            emit(f"catalog/{kind}/{cid}/genre={opt}", {"metas": [preview(t) for t in chosen]})
+        if options:
+            catalogs.append({"type": kind, "id": cid, "name": name, "extra": [{"name": "genre", "isRequired": True, "options": list(options)}],
+                             "extraSupported": ["genre"], "extraRequired": ["genre"]})
+    emit("manifest", {"id": "com.mjcoding99.helpmechoose", "version": "2.0.0", "name": "Help Me Choose",
+                      "description": "Can't decide? Pick a kind and get three random things to watch.", "logo": f"{BASE}/poster.png",
+                      "types": ["movie", "series"], "resources": ["catalog"], "catalogs": catalogs})
     for p in OUT.rglob("*.json"):
         if str(p.relative_to(OUT)) not in files:
             p.unlink()
     for rel, text in files.items():
         p = OUT / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        if not p.exists() or p.read_text("utf8") != text:
-            p.write_text(text, "utf8")
+        p.write_text(text, "utf8")
     return files
 
 
