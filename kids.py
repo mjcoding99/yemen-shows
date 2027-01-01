@@ -11,7 +11,7 @@ import update as u
 from pick import write
 
 OUT, DB = u.DOCS / "kids", u.ROOT / "data" / "kids.json"
-IMG, VERSION = "https://image.tmdb.org/t/p/", 2
+IMG, VERSION = "https://image.tmdb.org/t/p/", 3
 # slug: (channel id, name, about)
 ARABIC = {
     "toyor": ("UCozAuGJZ5MPoijz8IE_1Gtw", "طيور الجنة", "أناشيد وأغاني للأطفال"),
@@ -48,6 +48,7 @@ ENGLISH = {
     "george": ("UCu7IDy0y-ZA0qaG51wrQY6w", "Curious George", "A curious little monkey"),
     "pawpatrol": ("UCSVSJ1OCSv5ClFgKFTHIDew", "PAW Patrol", "Rescue pups"),
     "thomas": ("UC0qrcKuayvbMtPj-WXNFylA", "Thomas & Friends", "Trains on Sodor")}
+HAND = json.loads((u.ROOT / "data" / "kids_arabic.json").read_text("utf8"))
 SKIP = re.compile(r"trailer|teaser|unboxing|🔴|\blive\b|24/7|بث مباشر|halloween|scary|horror|zombie|هالوين|رعب|مخيف", re.I)
 
 # Rated for children, but spooky, violent or not clearly for kids
@@ -81,9 +82,24 @@ def channel(slug, cid, old):
     return {"videos": out, "logo": logo}
 
 
-def titles(kind, pages, ok, lang="en-US", **q):
+def dubbed(kind, allowed):
+    """Arabic-dubbed titles, as ids collected once by hand, that also carry a US children's rating."""
+    def number(i):
+        if i.startswith("tmdb:"):
+            return int(i[5:])
+        try:
+            return next((x["id"] for x in u.tmdb(f"find/{i}", external_source="imdb_id")[f"{kind}_results"]), None)
+        except Exception:
+            return None
+    with ThreadPoolExecutor(8) as ex:
+        ids = [i for i in ex.map(number, HAND[kind]) if i]
+    fit = lambda d: rated(d, allowed) and {16, 10751, 10762} & {g["id"] for g in d["genres"]} and not {27, 80} & {g["id"] for g in d["genres"]} and d["vote_count"] >= 15
+    return titles(kind, 0, lambda d: fit(d) and d.get("poster_path"), "ar", ids=ids)[:150]
+
+
+def titles(kind, pages, ok, lang="en-US", ids=(), **q):
     """TMDB titles that pass `ok(details)`."""
-    ids = []
+    ids = list(ids)
     for page in range(1, pages + 1):
         r = u.tmdb(f"discover/{kind}", page=page, language=lang, include_adult="false", sort_by="popularity.desc", **q)
         ids += [x["id"] for x in r["results"] if x.get("poster_path")]
@@ -96,7 +112,9 @@ def titles(kind, pages, ok, lang="en-US", **q):
         except Exception:
             return None
     with ThreadPoolExecutor(8) as ex:
-        found = [d for d in ex.map(one, dict.fromkeys(ids)) if d and ok(d) and (d.get("title") or d.get("name")) not in LEAVE_OUT]
+        found = [d for d in ex.map(one, dict.fromkeys(ids)) if d and ok(d) and not LEAVE_OUT & {d.get(k) for k in ("title", "name", "original_title", "original_name")}]
+    if not pages:
+        found.sort(key=lambda d: -d["popularity"])
     return [{"id": (d.get("external_ids") or {}).get("imdb_id") or f"tmdb:{d['id']}", "type": "movie" if kind == "movie" else "series",
              "name": d.get("title") or d.get("name"), "poster": f"{IMG}w500{d['poster_path']}", "posterShape": "poster",
              "releaseInfo": (d.get("release_date") or d.get("first_air_date") or "")[:4], "description": d.get("overview") or "",
@@ -117,6 +135,9 @@ def lists():
     genre = lambda d: {g["id"] for g in d["genres"]}
     g, pg = lambda d: rated(d, ["G"]), lambda d: rated(d, ["G", "PG"])
     return {
+        "movies-dubbed": dubbed("movie", ["G", "PG"]),
+        "shows-dubbed": dubbed("tv", ["TV-Y", "TV-G", "TV-Y7"]),
+        "islamic": HAND["islamic"],
         "movies-little": titles("movie", 5, g, with_genres="16", certification="G", with_original_language="en", **{"vote_count.gte": 150}, **movie),
         "shows-little": titles("tv", 8, lambda d: rated(d, ["TV-Y"]), with_genres="10762", with_original_language="en", **{"vote_count.gte": 8}),
         "movies-disney": titles("movie", 5, pg, with_genres="16", with_companies="2|3|6125", **{"certification.lte": "PG", "vote_count.gte": 300}, **movie),
@@ -128,7 +149,9 @@ def lists():
 
 
 ROWS = [("series", "channels-ar", "قنوات الأطفال"), ("series", "channels-en", "Kids Channels"), ("series", "shows-little", "Little Ones Shows"),
-        ("movie", "movies-little", "Little Ones Movies"), ("series", "shows-arabic", "كرتون عربي"), ("movie", "movies-disney", "Disney and Pixar"),
+        ("movie", "movies-dubbed", "أفلام مدبلجة بالعربي"),
+        ("movie", "movies-little", "Little Ones Movies"), ("series", "shows-dubbed", "كرتون مدبلج بالعربي"), ("series", "islamic", "كرتون إسلامي"),
+        ("series", "shows-arabic", "كرتون عربي"), ("movie", "movies-disney", "Disney and Pixar"),
         ("series", "shows-family", "Cartoons"), ("movie", "movies-family", "Family Movies")]
 
 
