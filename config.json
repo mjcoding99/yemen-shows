@@ -53,6 +53,27 @@
     {"name": "حالتي حالة", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY3_3vb1tOIVZ7UIKx79D3xqi"}]},
     {"name": "هفه", "seasons": [
       {"n": 1, "playlist": "PLVCrgW4RRY3_uhP9WAJ9nSr3c6X7LIXkJ"},
-      {"n": 2, "playlist": "PLVCrgW4RRY39K7zTHpX0J5hDk6E-obRKs"}]}
+      {"n": 2, "playlist": "PLVCrgW4RRY39K7zTHpX0J5hDk6E-obRKs"}]},
+    {"name": "ملوك اليمن", "seasons": [{"n": 1, "year": 2026, "playlist": "PLVCrgW4RRY39O4VfmmMFqDIz8UuGsVQj2"}]},
+    {"name": "ثعالب الصحراء", "seasons": [{"n": 1, "year": 2026, "playlist": "PLv2N9jlV10RBv-dk_8W32LXTSadDtzkek"}]},
+    {"name": "اون لاين", "seasons": [{"n": 1, "year": 2025, "playlist": "PLZz0Fdf56G7T4AnyFNZ9QTA9cEVOXRKrF"}]},
+    {"name": "الخال والد", "seasons": [{"n": 1, "year": 2024, "playlist": "PLV8U2ls1d3ak-pn_LUGBxS2vJkAfQhX5c"}]},
+    {"name": "الهكبة", "seasons": [{"n": 1, "year": 2022, "playlist": "PLZz0Fdf56G7SuiZ4EvG9apxC59CPSi-lI"}]},
+    {"name": "ليالي الجحملية", "seasons": [{"n": 2, "year": 2022, "playlist": "PLVCrgW4RRY38Okj5mhpVzkxOFup886g5z"}]},
+    {"name": "العزبة", "seasons": [{"n": 1, "year": 2021, "playlist": "PLhQsFQETXPWSTi2ULp_6mb7P2t2ZCc_xL"}, {"n": 2, "year": 2023, "playlist": "PLhQsFQETXPWR0uOU9WRoTgFXBKFDuf9-_"}]},
+    {"name": "انياب الشر", "seasons": [{"n": 1, "year": 2021, "playlist": "PLkOhDb_1J81UvI8PSYtjkS1AKtwdb_fpH"}]},
+    {"name": "حافة نار", "seasons": [{"n": 1, "playlist": "PLZz0Fdf56G7SY86J26rZOYsiwZEmYHpmb"}]},
+    {"name": "الدار دارك", "seasons": [{"n": 1, "playlist": "PLK0c0j2FD82grRWsUvoluhnqXwhq3Zhtf"}]},
+    {"name": "الجمرة", "seasons": [{"n": 1, "year": 2017, "playlist": "PLK0c0j2FD82gAYRNeMz_qugkBiY8RCCMh"}, {"n": 2, "year": 2021, "playlist": "PLK0c0j2FD82hMPlmUi3Tootz_FhVglVZb"}]},
+    {"name": "الجمالية", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY3_AZwXkqundgKkmROk_T0NQ"}]},
+    {"name": "ارزاق", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY39bktgbl8eCNOz11zTnYsKO"}]},
+    {"name": "الجيران", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY395Lmm9K9SIj3TmhtHLYK5x"}]},
+    {"name": "جمهورية كورونا", "seasons": [{"n": 1, "year": 2020, "playlist": "PLVCrgW4RRY39813YH1g6_jbpbQLRBa-c3"}]},
+    {"name": "مدرسة المشاغلين", "seasons": [{"n": 1, "playlist": "PLVCrgW4RRY39yZ8T0MSsXEWZ9TFvQAvst"}]},
+    {"name": "مدرشة الشيوبة", "seasons": [{"n": 1, "year": 2026, "playlist": "PLEeMV9JcP6XolrvTUfAp1G0qBLU7QwG1_"}]},
+    {"name": "عنبر 5", "seasons": [{"n": 1, "playlist": "PLqkLb-j6GeF4tJFmXf8X-yeYeJf448ej9"}]},
+    {"name": "أخر نفس", "seasons": [{"n": 1, "year": 2026, "playlist": "PLEeMV9JcP6XrJSwAUzdsltBogU6MJsW4h"}]},
+    {"name": "الدرس الأخير", "seasons": [{"n": 1, "year": 2026, "playlist": "PLOYfwGB6D5GM8iTqtnzk8yu6MskmGqoBs"}]},
+    {"name": "اهل المغارس", "seasons": [{"n": 1, "playlist": "PLMdcZGd11rK3yCH_7inBFzlsLAClOy9Vm"}]}
   ]
 }
