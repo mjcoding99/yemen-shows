@@ -358,18 +358,21 @@ def build(db, cfg):
                     mins = x["secs"] // 60
                     desc = x["title"] + (f"\n{mins} دقيقة" if x["src"] != "config" else "") + f"\n{v.get('channel') or 'يوتيوب'}"
                     emit(f"stream/series/{vid}", {"streams": [
-                        {"name": "YouTube", "description": desc, "title": desc, "ytId": x["yt"], "behaviorHints": {"bingeGroup": "yemen-youtube"}},
-                        {"name": "YouTube app", "description": "افتح الحلقة في يوتيوب", "title": "افتح الحلقة في يوتيوب",
-                         "externalUrl": f"https://www.youtube.com/watch?v={x['yt']}"}]})
+                        {"name": "YouTube", "description": desc, "title": desc, "ytId": x["yt"], "behaviorHints": {"bingeGroup": "yemen-youtube"}}]})
+            # Samsung and LG apps can't play ytId streams, but their trailer player can play any YouTube video
+            trailers = [{"type": "Episode", "source": x["yt"], "ytId": x["yt"], "title": title, "name": title, "thumbnail": f"https://i.ytimg.com/vi/{x['yt']}/hqdefault.jpg"}
+                        for n, v in sorted(seasons.items(), reverse=True) for e, x in sorted(v["episodes"].items(), key=lambda p: int(p[0]))
+                        for title in [f"الحلقة {e}" if len(seasons) == 1 else f"الموسم {n} · الحلقة {e}"]]
             emit(f"meta/series/{i}", {"meta": {**base, "id": i, "background": f"{img}w1280{info['backdrop']}" if info.get("backdrop") else thumb,
-                                               "country": "Yemen", "videos": videos}})
+                                               "country": "Yemen", "videos": videos, "trailers": trailers,
+                                               "trailerStreams": [{"title": t["title"], "name": t["title"], "ytId": t["ytId"]} for t in trailers]}})
     previews.sort(key=lambda p: (-p[0], -p[1]))
     latest = previews[0][0] if previews else 0
     emit("catalog/series/yemen-latest", {"metas": [p[2] for p in previews if p[0] == latest]})
     emit("catalog/series/yemen-all", {"metas": [p[2] for p in previews]})
     prefixes = ["yemen:", "tmdb:"] + sorted(imdb_ids)
     emit("manifest", {
-        "id": "com.mjcoding99.yemenshows", "version": "1.1.0", "name": "Yemen Shows",
+        "id": "com.mjcoding99.yemenshows", "version": "1.2.0", "name": "Yemen Shows",
         "description": "Yemeni series, linked to the episodes their channels publish on YouTube.",
         "logo": "https://flagcdn.com/w320/ye.png", "types": ["series", "movie"],
         "resources": ["catalog", {"name": "meta", "types": ["series"], "idPrefixes": prefixes},

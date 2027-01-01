@@ -17,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tests/test_titles.py && python3 tests/test_pick.py
+      - if: github.event_name == 'workflow_dispatch'
+        run: python3 tests/check_embeds.py
       - name: Find new shows and episodes
         id: find
         continue-on-error: true
