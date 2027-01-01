@@ -17,8 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tests/test_titles.py && python3 tests/test_pick.py
-      - if: github.event_name == 'workflow_dispatch'
-        run: python3 tests/channels.py "مس ريناد Ms Renad|Miss Renad Arabic for toddlers|مس رناد تعليم الاطفال|Arabic Ms Rachel تعلم الكلام للاطفال|تعليم النطق للاطفال الرضع عربي|Miss Moona Arabic kids|Little Thinking Minds Arabic|Lamsa لمسة قصص اطفال|قناة مرح Marah TV اطفال|One4Kids Zaky|Zaky Muslim bear|Noor Kids islamic|Safar kids Islamic cartoon|Iqra cartoon Islamic cartoons|نور البيان للاطفال|قصص الانبياء للاطفال كرتون|تعليم القران للاطفال المصحف المعلم|زكريا للاطفال اناشيد اسلامية|قناة بيبي اسلامي اناشيد بدون موسيقى|سراج قناة الحروف العربية للاطفال|Siraj TV سراج|نون القرآن للاطفال|يحيى وكنوز|ميمو اطفال Bino Fino بينو فينو|FreeQuranEducation kids|Dawud Wharnsby kids|Muslim kids TV|Arabic with Maha kids|Arabian Sinbad kids arabic|بسيط وسوسو اطفال|Hudhud kids هدهد|Nussa official|قناة سنا Sana TV اطفال|منصور كرتون Mansour cartoon|Sara and Duck arabic|Kids Madani Channel|Ali Huda|Learn Quran for kids Zain|Yaqeen kids|Little Muslim toddler learning"
       - name: Find new shows and episodes
         id: find
         continue-on-error: true

@@ -11,9 +11,12 @@ import update as u
 from pick import write
 
 OUT, DB = u.DOCS / "kids", u.ROOT / "data" / "kids.json"
-IMG, VERSION = "https://image.tmdb.org/t/p/", 4
+IMG, VERSION = "https://image.tmdb.org/t/p/", 5
 # slug: (channel id, name, about)
 ARABIC = {
+    "kalamkids": ("UCdr_45nR1o2P4ycckLh1xOQ", "Kalam Kids", "تعلم الكلام بالعربي للصغار"),
+    "belarabi": ("UCKXgG9_UMJrIR3L0_Cjva3Q", "Kids bel Arabi", "تعليم النطق للأطفال"),
+    "zakaria": ("UCtlcIZVBdFPSAtCoNZsTusg", "تعلم مع زكريا", "حروف وأرقام وألوان"),
     "toyor": ("UCozAuGJZ5MPoijz8IE_1Gtw", "طيور الجنة", "أناشيد وأغاني للأطفال"),
     "toyorbaby": ("UCHAbNxkU837UAkZ-OPtdUUw", "طيور بيبي", "أغاني كرتون للصغار"),
     "adam": ("UC2mcPN2YDX31oaLnfZScx_g", "آدم ومشمش", "أغاني تعليمية بالعربية الفصحى"),
@@ -21,7 +24,6 @@ ARABIC = {
     "cocomelon-ar": ("UCpcZREaNdYfSzpbQmo3IiZA", "كوكوميلون بالعربي", "أغاني للأطفال"),
     "peppa-ar": ("UCdj8zNhAGnSjM8nBM07XRJw", "بيبا بيج بالعربي", "مغامرات بيبا وعائلتها"),
     "masha-ar": ("UCpm9UA5N0Y9Kv1FJNtnNlJA", "ماشا والدب", "مغامرات ماشا بالعربي"),
-    "omarhana-ar": ("UCr3XqrfFHRy25Dcrm7RVD0w", "عمر وهناء", "أناشيد ورسوم إسلامية"),
     "osratouna": ("UCWIdqSQekeGmUWlSFeCiEnA", "قناة أسرتنا", "أغاني ورسوم للأطفال"),
     "karameesh": ("UCZ7V5FSAdPkRjPf64pPx9-Q", "كراميش", "أناشيد للأطفال"),
     "luna": ("UCTp6f61AxWIn3Ugj9bsY1Pw", "لونا", "أغاني كرتون للصغار"),
@@ -29,6 +31,15 @@ ARABIC = {
     "pocoyo-ar": ("UCMBAwg9aNrF8mKqiDnLL4Kg", "بوكويو", "بوكويو وأصدقاؤه"),
     "majid": ("UCrvTAKeiHkB-ZTKxVBtk48A", "ماجد", "كرتون ماجد"),
     "huroof": ("UCvr9YT7AwMTxKDqou3e_OUQ", "زاد الحروف", "تعليم الحروف والقراءة")}
+ISLAMIC = {
+    "omarhana-ar": ("UCr3XqrfFHRy25Dcrm7RVD0w", "عمر وهناء", "أناشيد ورسوم إسلامية"),
+    "omarhana": ("UC178EmfQAV3OT-UpuO6WUMg", "Omar & Hana (English)", "Islamic songs and cartoons in English"),
+    "zaky": ("UC5vfWTTPnKdFp-8s0KbqJhw", "Zaky and Friends", "One4kids: Islamic cartoons and songs in English"),
+    "dawood": ("UClzEuix0DYhYTAgb1_kONpQ", "قناة داوود", "تعليم القرآن والحروف للأطفال"),
+    "hudhud": ("UC6IHxUdmpNoFQJkJRA77UpA", "هدهد", "أناشيد للأطفال"),
+    "yehia": ("UCqoYwemiLyHtlupuEa2lWLg", "مغامرات يحيى وكنوز", "كرتون عن التاريخ والقيم"),
+    "noorkids": ("UC1l6sC1nwdBIA06FTcnVKbg", "Noor Kids", "Islamic stories for kids in English"),
+    "muallim": ("UCsciiPEQCUN-uos-crZAsPg", "المصحف المعلم", "حفظ قصار السور للأطفال")}
 ENGLISH = {
     "msrachel": ("UCG2CL6EUjG8TVT1Tpl9nJdg", "Ms Rachel", "First words, songs and learning for babies and toddlers"),
     "cocomelon": ("UCbCmjCuTUZos6Inko4u57UQ", "CoComelon", "Nursery rhymes and sing-alongs"),
@@ -42,7 +53,6 @@ ENGLISH = {
     "alphablocks": ("UC_qs3c0ehDvZkbiEbOj6Drg", "Alphablocks", "Learn letters and sounds"),
     "blippi": ("UC5PYHgAzJ1wLEidB58SK6Xw", "Blippi", "Explore and learn"),
     "littlebabybum": ("UCKAqou7V9FAWXpZd9xtOg3Q", "Little Baby Bum", "Nursery rhymes"),
-    "omarhana": ("UC178EmfQAV3OT-UpuO6WUMg", "Omar & Hana", "Islamic songs and cartoons in English"),
     "masha": ("UCu59yAFE8fM0sVNTipR4edw", "Masha and the Bear", "Masha's adventures"),
     "pbskids": ("UCrNnk0wFBnCS1awGjq_ijGQ", "PBS KIDS", "Daniel Tiger, Elmo and other learning shows"),
     "george": ("UCu7IDy0y-ZA0qaG51wrQY6w", "Curious George", "A curious little monkey"),
@@ -68,7 +78,7 @@ def channel(slug, cid, old):
     out = {}
     for season, prefix, n in (("1", "UULP", 50), ("2", "UULF", 30)):
         try:
-            got = videos(prefix + cid[2:], n, ("ar", "YE") if slug in ARABIC else ("en", "US"))
+            got = videos(prefix + cid[2:], n, ("ar", "YE") if slug not in ENGLISH and slug not in ("omarhana", "zaky", "noorkids") else ("en", "US"))
         except Exception as e:
             print(slug, prefix, e)
             got = []
@@ -148,7 +158,7 @@ def lists():
                                with_genres="10762", with_original_language="ar")}
 
 
-ROWS = [("series", "channels-ar", "قنوات الأطفال"), ("series", "channels-en", "Kids Channels"), ("series", "shows-little", "Little Ones Shows"),
+ROWS = [("series", "channels-ar", "قنوات الأطفال"), ("series", "channels-islamic", "قنوات إسلامية · Islamic Channels"), ("series", "channels-en", "Kids Channels"), ("series", "shows-little", "Little Ones Shows"),
         ("movie", "movies-dubbed", "أفلام مدبلجة بالعربي"),
         ("movie", "movies-little", "Little Ones Movies"), ("series", "shows-dubbed", "كرتون مدبلج بالعربي"), ("series", "islamic", "كرتون إسلامي"),
         ("series", "shows-arabic", "كرتون عربي"), ("movie", "movies-disney", "Disney and Pixar"),
@@ -161,7 +171,7 @@ def build(db):
     def emit(path, obj):
         files[path + ".json"] = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
-    for row, group, names in (("channels-ar", ARABIC, ("الأكثر مشاهدة", "الجديد")), ("channels-en", ENGLISH, ("Most watched", "New"))):
+    for row, group, names in (("channels-ar", ARABIC, ("الأكثر مشاهدة", "الجديد")), ("channels-islamic", ISLAMIC, ("الأكثر مشاهدة", "الجديد")), ("channels-en", ENGLISH, ("Most watched", "New"))):
         rows[row] = []
         for slug, (_, name, about) in group.items():
             seasons = (db["channels"].get(slug) or {}).get("videos", {})
@@ -187,7 +197,7 @@ def build(db):
     for kind, cid, _ in have:
         emit(f"catalog/{kind}/{cid}", {"metas": rows[cid]})
     res = [{"name": n, "types": ["series"], "idPrefixes": ["kids:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.0.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
+    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.1.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
                       "logo": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f9f8.png", "types": ["series", "movie"],
                       "resources": ["catalog", *res], "catalogs": [{"type": k, "id": c, "name": n} for k, c, n in have]})
     write(OUT, files, "**/*.json")
@@ -200,7 +210,7 @@ def main():
     if db.get("version") != VERSION:
         db = {"version": VERSION, "channels": {}, "lists": {}}
     if db.get("day") != today:
-        for slug, (cid, *_) in {**ARABIC, **ENGLISH}.items():
+        for slug, (cid, *_) in {**ARABIC, **ISLAMIC, **ENGLISH}.items():
             try:
                 db["channels"][slug] = channel(slug, cid, db["channels"].get(slug, {}))
             except Exception as e:
