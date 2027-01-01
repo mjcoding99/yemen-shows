@@ -304,8 +304,7 @@ def main():
                              "first": d.get("first_air_date"), "genres": [g["name"] for g in d.get("genres", [])],
                              "imdb": (d.get("external_ids") or {}).get("imdb_id")}
 
-    missing = [r["name"] for r in listed if (r.get("first_air_date") or "") >= f"{NOW.year - 1}-01-01"
-               and not any(x.get("tmdb") == r["id"] and any(v["episodes"] for v in x["seasons"].values()) for x in db["shows"].values())]
+    missing = [f"{r['name']} ({(r.get('first_air_date') or '?')[:4]})" for r in listed if not any(x.get("tmdb") == r["id"] and any(v["episodes"] for v in x["seasons"].values()) for x in db["shows"].values())]
     DB.parent.mkdir(exist_ok=True)
     DB.write_text(json.dumps(db, ensure_ascii=False, indent=1, sort_keys=True) + "\n", "utf8")
     build(db, cfg)
