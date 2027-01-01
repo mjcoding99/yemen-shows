@@ -353,7 +353,7 @@ def build(db, cfg):
                     vid = f"{i}:{n}:{e}"
                     y = v.get("year") or first_year or 2020
                     videos.append({"id": vid, "title": f"الحلقة {e}", "season": n, "episode": int(e),
-                                   "released": f"{y}-01-01T00:00:00.000Z",
+                                   "released": f"{y}-01-01T12:00:00.000Z",
                                    "thumbnail": f"https://i.ytimg.com/vi/{x['yt']}/hqdefault.jpg"})
                     mins = x["secs"] // 60
                     desc = x["title"] + (f"\n{mins} دقيقة" if x["src"] != "config" else "") + f"\n{v.get('channel') or 'يوتيوب'}"
