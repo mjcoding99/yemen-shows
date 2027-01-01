@@ -38,7 +38,6 @@ ISLAMIC = {
     "dawood": ("UClzEuix0DYhYTAgb1_kONpQ", "قناة داوود", "تعليم القرآن والحروف للأطفال"),
     "hudhud": ("UC6IHxUdmpNoFQJkJRA77UpA", "هدهد", "أناشيد للأطفال"),
     "yehia": ("UCqoYwemiLyHtlupuEa2lWLg", "مغامرات يحيى وكنوز", "كرتون عن التاريخ والقيم"),
-    "noorkids": ("UC1l6sC1nwdBIA06FTcnVKbg", "Noor Kids", "Islamic stories for kids in English"),
     "muallim": ("UCsciiPEQCUN-uos-crZAsPg", "المصحف المعلم", "حفظ قصار السور للأطفال")}
 ENGLISH = {
     "msrachel": ("UCG2CL6EUjG8TVT1Tpl9nJdg", "Ms Rachel", "First words, songs and learning for babies and toddlers"),
@@ -78,7 +77,7 @@ def channel(slug, cid, old):
     out = {}
     for season, prefix, n in (("1", "UULP", 50), ("2", "UULF", 30)):
         try:
-            got = videos(prefix + cid[2:], n, ("ar", "YE") if slug not in ENGLISH and slug not in ("omarhana", "zaky", "noorkids") else ("en", "US"))
+            got = videos(prefix + cid[2:], n, ("ar", "YE") if slug not in ENGLISH and slug not in ("omarhana", "zaky") else ("en", "US"))
         except Exception as e:
             print(slug, prefix, e)
             got = []
