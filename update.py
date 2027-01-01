@@ -225,6 +225,8 @@ def main():
             for ep, vid in s.get("extra", {}).items():
                 season["episodes"].setdefault(ep, {"yt": vid, "title": f"الحلقة {ep}", "secs": MIN_SECONDS, "src": "config"})
 
+    by_hand = {(key(c["name"]), s["n"]) for c in cfg["shows"] for s in c["seasons"]}
+
     # New series playlists on the channels
     for cid, cname in cfg["channels"].items():
         for pid, title, _ in attempt(f"playlists {cname}", lambda: youtube(cid, "EglwbGF5bGlzdHPyBgQKAkIA")) or []:
@@ -284,7 +286,11 @@ def main():
                 n = next((int(k) for k, s in show["seasons"].items() if y and s.get("year") == y), None) or \
                     (1 if len(show["seasons"]) < 2 else None)
             if n:
-                put(season_of(show, n, y or None if str(n) not in show["seasons"] else None, cname), ep, vid, title, seconds(badge), "uploads")
+                season = season_of(show, n, channel=cname)
+                # a season first seen in the newest uploads is this year's, even if the title doesn't say so
+                if not season.get("year") and (key(show["name"]), n) not in by_hand:
+                    season["year"] = y or NOW.year
+                put(season, ep, vid, title, seconds(badge), "uploads")
 
     for s in db["shows"].values():
         hit = by_name.get(key(s["name"]))
