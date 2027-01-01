@@ -11,7 +11,7 @@ import update as u
 from pick import write
 
 OUT, DB = u.DOCS / "kids", u.ROOT / "data" / "kids.json"
-IMG, VERSION = "https://image.tmdb.org/t/p/", 3
+IMG, VERSION = "https://image.tmdb.org/t/p/", 4
 # slug: (channel id, name, about)
 ARABIC = {
     "toyor": ("UCozAuGJZ5MPoijz8IE_1Gtw", "طيور الجنة", "أناشيد وأغاني للأطفال"),
@@ -136,7 +136,7 @@ def lists():
     g, pg = lambda d: rated(d, ["G"]), lambda d: rated(d, ["G", "PG"])
     return {
         "movies-dubbed": dubbed("movie", ["G", "PG"]),
-        "shows-dubbed": dubbed("tv", ["TV-Y", "TV-G", "TV-Y7"]),
+        "shows-dubbed": dubbed("tv", ["TV-Y", "TV-G"]),
         "islamic": HAND["islamic"],
         "movies-little": titles("movie", 5, g, with_genres="16", certification="G", with_original_language="en", **{"vote_count.gte": 150}, **movie),
         "shows-little": titles("tv", 8, lambda d: rated(d, ["TV-Y"]), with_genres="10762", with_original_language="en", **{"vote_count.gte": 8}),
