@@ -249,7 +249,7 @@ def main():
     return 0
 
 
-ROWS = [("movie", "movie-series", "Movie Series"), ("movie", "movie-night", "Movie Night"), ("movie", "family-night", "Family Night"),
+ROWS = [("movie", "movie-series", "Saga"), ("movie", "movie-night", "Movie Night"), ("movie", "family-night", "Family Night"),
         ("movie", "classics", "Arabic Classics"), ("movie", "awards", "Award Winners"), ("series", "ramadan", "Ramadan")]
 
 

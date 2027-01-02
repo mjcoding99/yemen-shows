@@ -373,7 +373,7 @@ def build(db, cfg):
     extra = movies.build(emit)
     prefixes = ["yemen:", "tmdb:"] + sorted(imdb_ids)
     emit("manifest", {
-        "id": "com.mjcoding99.yemenshows", "version": "1.3.0", "name": "Yemen Shows",
+        "id": "com.mjcoding99.yemenshows", "version": "1.3.1", "name": "Yemen Shows",
         "description": "Yemeni series, linked to the episodes their channels publish on YouTube.",
         "logo": "https://flagcdn.com/w320/ye.png", "types": ["series", "movie"],
         "resources": ["catalog", {"name": "meta", "types": ["series"], "idPrefixes": prefixes},
@@ -389,7 +389,7 @@ def build(db, cfg):
                            f"<h1>Yemen Shows</h1><p>Add this address in Nuvio:</p><code>{cfg['base_url']}/manifest.json</code>")
     if len(files) < 20 and (DOCS / "manifest.json").exists():
         return
-    for old in [p for p in DOCS.rglob("*") if p.is_file() and p.relative_to(DOCS).parts[0] not in ("pick", "kids") and p.parent.name != "ask" and str(p.relative_to(DOCS)) not in files]:
+    for old in [p for p in DOCS.rglob("*") if p.is_file() and p.relative_to(DOCS).parts[0] not in ("pick", "kids", "tiles") and p.parent.name != "ask" and str(p.relative_to(DOCS)) not in files]:
         old.unlink()
     for rel, text in files.items():
         p = DOCS / rel
