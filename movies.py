@@ -12,7 +12,7 @@ import update as u
 
 DB, VERSION, MORE = u.ROOT / "data" / "movies.json", 1, 60
 TODAY = u.NOW.date()
-EXPLICIT = re.compile(r"^(Fifty Shades|American Pie|Nymphomaniac|Kids$|Blue Is the Warmest|Blue Velvet|sex, lies|Wild at Heart)")
+EXPLICIT = re.compile(r"^(Fifty Shades|American Pie|Nymphomaniac|Kids$|Blue Is the Warmest|Blue Velvet|sex, lies|Wild at Heart|Basic Instinct|After [WE]|عصفور السطح)")
 OUT_NOW = str(TODAY - dt.timedelta(days=30))  # a film needs a few weeks before it has links
 ARABIC = re.compile(r"[\u0600-\u06ff]")
 
@@ -64,7 +64,7 @@ SERVICES = {"netflix": ("Netflix", 8), "disney": ("Disney+", 337), "prime": ("Pr
 GENRES = [("Comedy", "35", "35"), ("Action", "28", "10759"), ("Drama", "18", "18"), ("Crime and Thriller", "53|80", "80"), ("Family", "10751", "10751")]
 ACTORS = ["Adam Sandler", "Denzel Washington", "Tom Cruise", "Leonardo DiCaprio", "Will Smith", "Tom Hanks", "Jason Statham", "Dwayne Johnson", "Keanu Reeves", "Brad Pitt", "Jackie Chan", "Kevin Hart",
           "Jim Carrey", "Robert Downey Jr.", "Morgan Freeman", "Ryan Reynolds", "Matt Damon", "Liam Neeson", "Christian Bale", "Samuel L. Jackson",
-          "عادل إمام", "أحمد حلمي", "محمد هنيدي", "أحمد السقا", "كريم عبد العزيز", "أحمد عز", "محمد رمضان", "محمد سعد", "أمير كرارة", "منى زكي", "ياسمين عبد العزيز", "يحيى الفخراني"]
+          "عادل إمام", "أحمد حلمي", "محمد هنيدي", "أحمد السقا", "كريم عبد العزيز", "أحمد عز", "محمد رمضان", "محمد سعد", "أمير كرارة", "منى زكي", "ياسمين عبدالعزيز", "يحيى الفخراني"]
 # mood: (TMDB filters, keyword names). Any one of the keywords is enough.
 MOODS = {
     "Feel-Good": ({"with_genres": "35|10751|18", "without_genres": "99,27,53,80,10752,16"}, ["feel good", "uplifting", "inspirational", "heartwarming", "inspiring", "hopeful", "cheerful", "underdog"]),
