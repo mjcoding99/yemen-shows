@@ -158,7 +158,7 @@ def shows(db):
         return next((x["id"] for x in hits if u.key(x["name"]) == u.key(name)), hits[0]["id"] if hits and u.key(name) in u.key(hits[0]["name"]) else None)
     out = {}
     for name, wanted in {"Marvel": None, **SHOWS}.items():
-        ids = [x["id"] for x in discover(3, "tv", with_keywords="180547", **{"vote_count.gte": 100})] if wanted is None else [one(*w) for w in wanted]
+        ids = [x["id"] for x in discover(3, "tv", with_keywords="180547", without_genres="99,10767", **{"vote_count.gte": 100})] if wanted is None else [one(*w) for w in wanted]
         found = [d for d in details([i for i in ids if i], "tv") if "" < (d.get("first_air_date") or "") <= str(TODAY)]
         out[name] = [film(d) for d in sorted(found, key=lambda d: d["first_air_date"])]
     return {k: v for k, v in out.items() if v}
