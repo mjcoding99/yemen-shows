@@ -86,7 +86,8 @@ HAND = json.loads((u.ROOT / "data" / "kids_arabic.json").read_text("utf8"))
 SKIP = re.compile(r"trailer|teaser|unboxing|🔴|\blive\b|24/7|بث مباشر|halloween|scary|horror|zombie|هالوين|رعب|مخيف", re.I)
 
 # Rated for children, but spooky, violent or not clearly for kids
-LEAVE_OUT = {"The Nightmare Before Christmas", "Frankenweenie", "The Black Cauldron", "A Christmas Carol", "Diary of a Wimpy Kid", "Rango", "Hotel Transylvania",
+LEAVE_OUT = {"ParaNorman", "Coraline", "The Boxtrolls", "Kubo and the Two Strings", "Guillermo del Toro's Pinocchio", "Gremlins", "The Witches", "Return to Oz", "Watership Down", "Labyrinth", "Hocus Pocus", "Casper", "Monster House",
+             "The Nightmare Before Christmas", "Frankenweenie", "The Black Cauldron", "A Christmas Carol", "Diary of a Wimpy Kid", "Rango", "Hotel Transylvania",
              "The Hunchback of Notre Dame", "The Hunchback of Notre Dame II", "Aaahh!!! Real Monsters", "Coyote vs. Acme", "All Dogs Go to Heaven", "Mars Needs Moms",
              "Transformers: Animated", "James and the Giant Peach", "Atlantis: The Lost Empire", "Rise of the Guardians", "Lightyear", "Fantastic Mr. Fox",
              "قطعة 13", "إبن الشركة", "ممكن لحظة", "Farhat The Black Skorpion", "تونس 2050", "شديد وتمام", "الأزهر"}
@@ -191,7 +192,7 @@ def lists():
                                 **{"certification.lte": "PG", "vote_count.gte": 500, "vote_average.gte": 6.3}, **movie),
         "shows-family": titles("tv", 8, lambda d: rated(d, ["TV-Y", "TV-G"]) and 16 in genre(d), with_genres="16,10751", with_original_language="en", **{"vote_count.gte": 30}),
         # not shown as rows, only found by searching
-        "find-movies": titles("movie", 30, lambda d: pg(d) and not genre(d) & {27, 53, 80, 10749, 10752}, with_genres="16|10751", **{"certification.lte": "PG", "vote_count.gte": 120, **movie}),
+        "find-movies": titles("movie", 30, lambda d: pg(d) and 10751 in genre(d) and not genre(d) & {27, 53, 80, 10749, 10752}, with_genres="10751", **{"certification.lte": "PG", "vote_count.gte": 120, **movie}),
         "find-shows": titles("tv", 20, lambda d: rated(d, ["TV-Y", "TV-G"]) and genre(d) & {16, 10751, 10762}, with_genres="16|10751|10762", **{"vote_count.gte": 10}),
         "shows-arabic": titles("tv", 3, lambda d: {10762, 16} & genre(d) and not genre(d) & {80, 9648, 10768} and not rated(d, ["TV-14", "TV-MA"]), "ar",
                                with_genres="10762", with_original_language="ar")}
