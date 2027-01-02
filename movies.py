@@ -62,6 +62,26 @@ QURAN = {
 # TMDB's numbers for the services in the US, and (tab, movie genre, show genre)
 SERVICES = {"netflix": ("Netflix", 8), "disney": ("Disney+", 337), "prime": ("Prime Video", 9), "apple": ("Apple TV+", 350), "max": ("HBO Max", 1899)}
 GENRES = [("Comedy", "35", "35"), ("Action", "28", "10759"), ("Drama", "18", "18"), ("Crime and Thriller", "53|80", "80"), ("Family", "10751", "10751")]
+ACTORS = ["Adam Sandler", "Denzel Washington", "Tom Cruise", "Leonardo DiCaprio", "Will Smith", "Tom Hanks", "Jason Statham", "Dwayne Johnson", "Keanu Reeves", "Brad Pitt", "Jackie Chan", "Kevin Hart",
+          "Jim Carrey", "Robert Downey Jr.", "Morgan Freeman", "Ryan Reynolds", "Matt Damon", "Liam Neeson", "Christian Bale", "Samuel L. Jackson",
+          "عادل إمام", "أحمد حلمي", "محمد هنيدي", "أحمد السقا", "كريم عبد العزيز", "أحمد عز", "محمد رمضان", "محمد سعد", "أمير كرارة", "منى زكي", "ياسمين عبد العزيز", "يحيى الفخراني"]
+# mood: (TMDB filters, keyword names). Any one of the keywords is enough.
+MOODS = {
+    "Feel-Good": ({"with_genres": "35|10751|18", "without_genres": "99,27,53,80,10752,16"}, ["feel good", "uplifting", "inspirational", "heartwarming", "inspiring", "hopeful", "cheerful", "underdog"]),
+    "Laugh Out Loud": ({"with_genres": "35", "without_genres": "99,18,27,10749,16", "vote_average.gte": 6.5}, []),
+    "Mind-Bending": ({"with_genres": "878|9648|53", "without_genres": "99,16", "vote_average.gte": 6.6}, ["time loop", "parallel universe", "alternate reality", "simulated reality", "nonlinear timeline", "dream world", "memory loss", "surreal", "mind bending", "time travel", "identity crisis", "split personality"]),
+    "Edge of Your Seat": ({"with_genres": "53", "without_genres": "99,27,35,16"}, ["suspense", "suspenseful", "survival", "hostage", "race against time", "kidnapping", "escape", "intense", "on the run", "hijacking"]),
+    "Keep You Guessing": ({"with_genres": "9648", "without_genres": "99,16,27", "vote_average.gte": 6.6}, ["whodunit", "murder mystery", "plot twist", "investigation", "detective", "murder investigation", "conspiracy", "private detective", "missing person"]),
+    "Turn Off Your Brain": ({"with_genres": "28,35", "without_genres": "99,18,16", "vote_average.gte": 6}, []),
+    "Dark and Gritty": ({"with_genres": "80", "without_genres": "99,35,16", "vote_average.gte": 7}, ["neo-noir", "serial killer", "revenge", "corruption", "gangster", "organized crime", "drug cartel", "hitman", "vigilante", "gritty"]),
+    "Epic": ({"with_genres": "12|14|36|878|10752", "without_genres": "99,16,35", "with_runtime.gte": 135, "vote_average.gte": 7.2, "vote_count.gte": 3000}, []),
+    "Tearjerkers": ({"with_genres": "18", "without_genres": "99,16,27,28", "vote_average.gte": 7}, ["tearjerker", "grief", "terminal illness", "loss of loved one", "cancer", "tragedy", "dying and death", "sad", "death of loved one", "emotional"]),
+    "Date Night": ({"with_genres": "10749", "without_genres": "99,16,27,53,80,10752", "vote_average.gte": 6.5}, ["romcom", "romantic comedy", "falling in love", "love", "romance", "wedding", "love at first sight", "romantic"]),
+    "Nostalgia": ({"with_genres": "35|12|10751|878", "without_genres": "99,27,80", "primary_release_date.gte": "1980-01-01", "primary_release_date.lte": "1999-12-31", "vote_average.gte": 6.8}, []),
+    "Spooky": ({"with_genres": "27", "without_genres": "99,35,16", "vote_average.gte": 6.4}, []),
+    "Arabic Laughs": ({"with_genres": "35", "with_original_language": "ar", "language": "ar", "without_genres": "99"}, []),
+    "Arabic Romance": ({"with_genres": "10749", "with_original_language": "ar", "language": "ar", "without_genres": "99"}, []),
+    "Arabic Suspense": ({"with_genres": "28|53|80|9648", "with_original_language": "ar", "language": "ar", "without_genres": "99,35"}, [])}
 RECITAL = re.compile(r"سور[ةه]|قر[آا]ن|تلاو|جزء|ختم|رقية|أذكار|surah?h?|quran|juz", re.I)
 
 
@@ -131,6 +151,46 @@ def by_genre(db):
     out["tv-genres.tv"] = {n: previews(discover(5, "tv", sort_by="popularity.desc", with_genres=g, **{"vote_count.gte": 50}), db, "tv") for n, g in (("Action and Adventure", "10759"), ("Sci-Fi and Fantasy", "10765"))}
     out["yemen-tmdb.tv"] = {"All Yemeni Shows": previews(discover(8, "tv", sort_by="first_air_date.desc", with_origin_country="YE", language="ar"), db, "tv")}
     out["yemen-tmdb.movie"] = {"Yemeni Movies": previews(discover(5, sort_by="popularity.desc", with_origin_country="YE", language="ar"), db, "movie")}
+    return out
+
+
+def moods(db):
+    words = db.setdefault("words", {})
+    out = {}
+    for mood, (q, names) in MOODS.items():
+        for n in names:
+            if n not in words:
+                words[n] = next((k["id"] for k in u.tmdb("search/keyword", query=n)["results"] if k["name"].lower() == n), 0)
+        ids = [str(words[n]) for n in names if words.get(n)]
+        arabic = q.get("with_original_language") == "ar"
+        found = discover(8, **{"with_original_language": "en", "vote_count.gte": 4 if arabic else 1200, "vote_average.gte": 6 if arabic else 6.8, "primary_release_date.lte": OUT_NOW,
+                               **({"primary_release_date.gte": "1985-01-01"} if arabic else {}), **q, **({"with_keywords": "|".join(ids)} if ids else {})})
+        pick = set(shuffled(found))
+        out[mood] = previews([x for x in found if x["id"] in pick], db, "movie")
+        random.Random(f"{mood}{TODAY.isocalendar()[:2]}").shuffle(out[mood])
+    return out
+
+
+def actors(db):
+    """Films (and shows) each actor is known for, the most seen first."""
+    out = {"movie": {}, "tv": {}}
+    for name in ACTORS:
+        arabic = bool(ARABIC.search(name))
+        lang = "ar" if arabic else "en-US"
+        try:
+            who = db.setdefault("people", {}).get(name)
+            if not who:
+                hits = [x for x in u.tmdb("search/person", query=name, language=lang)["results"] if x.get("known_for_department") == "Acting"]
+                who = max(hits, key=lambda x: x["popularity"])["id"]
+                db["people"][name] = who
+            for kind, votes in (("movie", 3 if arabic else 300), ("tv", 1 if arabic else 100)):
+                cast = [x for x in u.tmdb(f"person/{who}/{kind}_credits", language=lang)["cast"]
+                        if x.get("vote_count", 0) >= votes and not {99, 10763, 10764, 10767} & set(x["genre_ids"]) and not re.search(r"\b(self|himself|herself|uncredited|archive)\b|نفسه", x.get("character") or "", re.I)
+                        and "" < (x.get("release_date") or x.get("first_air_date") or "") <= OUT_NOW and (kind == "movie" or x.get("episode_count", 0) >= (5 if arabic else 3))]
+                cast.sort(key=lambda x: -x["vote_count"])
+                out[kind][name] = previews(cast[:60], db, kind)
+        except Exception as e:
+            print("actor", name, repr(e)[:120])
     return out
 
 
@@ -334,9 +394,11 @@ def main():
                                   "Last Ramadan": attempt("last ramadan", lambda: ramadan_shows(y - 1), db["lists"].get("ramadan", {}).get("Last Ramadan", [])) if y - 1 in RAMADAN else []}
         db["quran"] = attempt("quran", lambda: reciters(db["quran"]), db["quran"])
         db["day"] = day
-    if db.get("week") != week or not {"art", "shows"} <= set(db):
+    if db.get("week") != week or not {"art", "shows", "moods", "actors"} <= set(db):
         for label, fn in (("browse", lambda: by_genre(db)), ("movie-night", movie_night), ("family-night", family_night), ("classics", classics)):
             db["lists"][label] = attempt(label, fn, db["lists"].get(label, {}))
+        for label, fn in (("moods", moods), ("actors", actors)):
+            db[label] = attempt(label, lambda: fn(db), db.get(label, {}))
         db["lists"]["awards"] = {k: attempt(k, lambda: winners(q), db["lists"].get("awards", {}).get(k, [])) for k, q in AWARDS.items()}
         db["shows"] = attempt("shows", lambda: shows(db), db.get("shows", {}))
         db["art"] = attempt("art", lambda: art(db), db.get("art", {}))
@@ -352,6 +414,12 @@ def main():
             print("MOVIES", c, "/", k, len(v), [t["name"] for t in v][:60])
     for k, v in db.get("shows", {}).items():
         print("TV", k, [(t["name"], t["releaseInfo"]) for t in v])
+    for k, v in db.get("moods", {}).items():
+        print("MOOD", k, len(v), [t["name"] for t in v[:14]])
+    for kind, lists in db.get("actors", {}).items():
+        for k, v in lists.items():
+            print("ACTOR", kind, k, db["people"].get(k), len(v), [t["name"] for t in v[:7]])
+    print("WORDS", {k: v for k, v in db.get("words", {}).items() if not v})
     print("ART", {k: [bool(v["poster"]), v["own"], bool(v["back"]), bool(v["logo"])] for k, v in db.get("art", {}).items() if not (v["own"] and v["back"] and v["logo"])})
     for k, v in db["quran"].items():
         print("MOVIES quran", k, bool(v.get("logo")), {n: [x[1][:60] + " " + str(x[2]) for x in y[:6]] for n, y in v["videos"].items()})
@@ -359,7 +427,7 @@ def main():
 
 
 ROWS = [("movie", "movie-series", "Movie Series"), ("series", "movie-series", "TV Series"), ("movie", "movie-night", "Movie Night"), ("movie", "family-night", "Family Night"),
-        ("movie", "classics", "Arabic Classics"), ("movie", "awards", "Award Winners"), ("series", "ramadan", "Ramadan")]
+        ("movie", "classics", "Arabic Classics"), ("movie", "awards", "Award Winners"), ("series", "ramadan", "Ramadan"), ("movie", "moods", "Mood"), ("movie", "actors", "Movies"), ("series", "actors", "Shows")]
 
 
 def build(emit):
@@ -382,7 +450,9 @@ def build(emit):
     for name, order in STORY.items():
         films = db["series"].get(name, [])
         lists["movie-series"][f"{name} Story Order"] = sorted(films, key=lambda t: order.index(t["name"]) if t["name"] in order else len(order))
-    rows = [(kind, cid, name, db.get("shows", {}) if (kind, cid) == ("series", "movie-series") else lists.get(cid, {})) for kind, cid, name in ROWS]
+    lists["moods"] = db.get("moods", {})
+    people = {(kind, "actors"): db.get("actors", {}).get(k, {}) for kind, k in (("movie", "movie"), ("series", "tv"))}
+    rows = [(kind, cid, name, people[kind, cid] if cid == "actors" else db.get("shows", {}) if (kind, cid) == ("series", "movie-series") else lists.get(cid, {})) for kind, cid, name in ROWS]
     rows += [("movie" if k.endswith(".movie") else "series", k.split(".")[0], names[k.split(".")[0]], v) for k, v in browse.items()]
     for kind, cid, name, opts in rows:
         opts = {k: v for k, v in opts.items() if v}
