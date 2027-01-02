@@ -107,6 +107,7 @@ def by_genre(db):
         out[f"decades.{kind}"] = {f"{y}s": previews(discover(5, kind, **{"sort_by": "popularity.desc", "vote_count.gte": 50, "without_genres": "99,10763,10764,10767", f"{date}.gte": f"{y}-01-01",
                                                                          f"{date}.lte": min(f"{y + 9}-12-31", OUT_NOW)}), db, kind) for y in range(2020, 1949, -10)}
     out["tv-genres.tv"] = {n: previews(discover(5, "tv", sort_by="popularity.desc", with_genres=g, **{"vote_count.gte": 50}), db, "tv") for n, g in (("Action and Adventure", "10759"), ("Sci-Fi and Fantasy", "10765"))}
+    out["yemen-tmdb.tv"] = {"All Yemeni Shows": previews(discover(8, "tv", sort_by="first_air_date.desc", with_origin_country="YE", language="ar"), db, "tv")}
     out["yemen-tmdb.movie"] = {"Yemeni Movies": previews(discover(5, sort_by="popularity.desc", with_origin_country="YE", language="ar"), db, "movie")}
     return out
 
