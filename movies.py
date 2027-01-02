@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Movie series, movie nights, Arabic classics, award winners and Ramadan rows for the Yemen Shows add-on.
+
+This only fills data/movies.json; update.py turns it into add-on files. Every row is one catalog whose
+"genre" filter is required: Nuvio keeps those off Home but offers them in folders and in Discover.
+"""
+import datetime as dt, json, random, re, sys, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+import kids
+import update as u
+
+DB, VERSION, MORE = u.ROOT / "data" / "movies.json", 1, 60
+TODAY = u.NOW.date()
+OUT_NOW = str(TODAY - dt.timedelta(days=30))  # a film needs a few weeks before it has links
+ARABIC = re.compile(r"[\u0600-\u06ff]")
+
+# name: TMDB collections, plus films TMDB keeps outside them
+SERIES = {
+    "Fast and Furious": ([9485], [384018]), "Mission Impossible": ([87359], []), "John Wick": ([404609], [541671]), "James Bond": ([645], []),
+    "Bourne": ([31562], []), "Die Hard": ([1570], []), "Rush Hour": ([90863], []), "Bad Boys": ([14890], []), "Taken": ([135483], []),
+    "The Equalizer": ([523855], []), "Marvel": ([], []), "The Dark Knight": ([263], []), "Spider-Man": ([556, 125574, 531241], []),
+    "Spider-Verse": ([573436], []), "X-Men": ([748, 453993], []), "Harry Potter": ([1241], []), "Lord of the Rings": ([119, 121938], []),
+    "Star Wars": ([10], [330459, 348350, 1228710]), "Jurassic Park": ([328], []), "Planet of the Apes": ([173710], []), "The Matrix": ([2344], []),
+    "Dune": ([726871], []), "Pirates of the Caribbean": ([295], []), "The Hunger Games": ([131635, 1701563], []), "Ocean's": ([304], []),
+    "Now You See Me": ([382685], []), "The Godfather": ([230], []), "Knives Out": ([722971], []), "Rocky and Creed": ([1575, 553717], []),
+    "ولاد رزق": ([629064], [362739, 620371, 629040]), "الفيل الأزرق": ([599668], [289510, 599672]), "الجزيرة": ([466185], [58476, 300810]),
+    "عمر وسلمى": ([], [57405, 57407, 103427]),
+    "Toy Story": ([10194], []), "Shrek": ([2150], []), "Ice Age": ([8354], []), "Despicable Me and Minions": ([86066, 544669], []),
+    "How to Train Your Dragon": ([89137], []), "Kung Fu Panda": ([77816], []), "Cars": ([87118], []), "Home Alone": ([9888], [])}
+# Wikidata ids; winners are added there within days of the ceremony
+AWARDS = {"Oscars Best Picture": "Q102427", "Oscars Best Animated": "Q106800", "Oscars Best International": "Q105304", "Cannes Palme d'Or": "Q179808"}
+RAMADAN = {2026: ("2026-02-18", "2026-03-19"), 2027: ("2027-02-08", "2027-03-09"), 2028: ("2028-01-28", "2028-02-25"),
+           2029: ("2029-01-16", "2029-02-13"), 2030: ("2030-01-05", "2030-02-03")}
+QURAN = {
+    "alafasy": ("UCmMcOjsVehVlEOteyrhjI2Q", "مشاري العفاسي"), "ghamdi": ("UCL8fnPgqDPPBbUphwdv99og", "سعد الغامدي"),
+    "abdulbasit": ("UCt2q-yViX-xRLjt3Si81EFQ", "عبد الباسط عبد الصمد"), "muaiqly": ("UCIiZpxs209kndl6lr34vBPw", "ماهر المعيقلي"),
+    "dosari": ("UCCoB7Hf8gjQzpAyzhvx7Ktg", "ياسر الدوسري"), "omar": ("UCvv7gvo7ZtNd0FTUGNdKs1w", "Omar Hisham Al Arabi")}
+RECITAL = re.compile(r"سور[ةه]|قر[آا]ن|تلاو|جزء|ختم|رقية|أذكار|surah?h?|quran|juz", re.I)
+
+
+def film(d):
+    return {"id": (d.get("external_ids") or {}).get("imdb_id") or d.get("imdb_id") or f"tmdb:{d['id']}", "type": "movie" if "title" in d else "series",
+            "name": d.get("title") or d.get("name"), "poster": f"{kids.IMG}w500{d['poster_path']}", "posterShape": "poster",
+            **({"background": f"{kids.IMG}w1280{d['backdrop_path']}"} if d.get("backdrop_path") else {}),
+            "releaseInfo": (d.get("release_date") or d.get("first_air_date") or "")[:4], "description": d.get("overview") or "",
+            "genres": [g["name"] for g in d["genres"]]}
+
+
+def details(ids, kind="movie", lang="en-US"):
+    def one(i):
+        try:
+            return u.tmdb(f"{kind}/{i}", language=lang, append_to_response="external_ids")
+        except Exception:
+            return None
+    with ThreadPoolExecutor(8) as ex:
+        return [d for d in ex.map(one, dict.fromkeys(ids)) if d and d.get("poster_path")]
+
+
+def discover(pages, kind="movie", **q):
+    out = []
+    for page in range(1, pages + 1):
+        r = u.tmdb(f"discover/{kind}", page=page, include_adult="false", **{"language": "en-US", "sort_by": "vote_count.desc", **q})
+        out += r["results"]
+        if page >= r["total_pages"]:
+            break
+    return out
+
+
+def in_order(ids, lang="en-US"):
+    """Released feature films, oldest first."""
+    found = [d for d in details(ids, lang=lang) if "" < (d.get("release_date") or "") <= OUT_NOW and (d.get("runtime") or 0) >= 55]
+    return [film(d) for d in sorted(found, key=lambda d: d["release_date"])]
+
+
+def parts(cid):
+    return u.tmdb(f"collection/{cid}", language="en-US")["parts"]
+
+
+def series(db):
+    out = {}
+    for name, (cols, extra) in SERIES.items():
+        try:
+            ids = [p["id"] for c in cols for p in parts(c) if (p.get("vote_count") or 0) >= (0 if ARABIC.search(name) else 50)] + extra
+            if name == "Marvel":
+                ids = [x["id"] for x in discover(5, with_keywords="180547", **{"vote_count.gte": 300, "primary_release_date.gte": "2008-04-01"})]
+            got = in_order(ids, "ar" if ARABIC.search(name) else "en-US")
+        except Exception as e:
+            print("kept", name, e)
+            got = []
+        out[name] = got if len(got) >= len(db["series"].get(name, [])) - 1 and got else db["series"].get(name, [])
+    return out
+
+
+def more(db):
+    """Series nobody listed by hand: three released, well-liked films that TMDB keeps together."""
+    ours = {c for cols, _ in SERIES.values() for c in cols} | {131292, 131295, 131296, 284433, 422834, 86311, 529892, 448150, 618529, 544669, 623911}
+    films = discover(40, with_original_language="en", **{"vote_count.gte": 800, "primary_release_date.lte": OUT_NOW})
+    films += discover(8, sort_by="popularity.desc", with_original_language="en", **{"vote_count.gte": 300, "primary_release_date.lte": OUT_NOW,
+                                                                                "primary_release_date.gte": str(TODAY - dt.timedelta(days=900))})
+    known = db.setdefault("member", {})
+    new = [i for i in dict.fromkeys(str(x["id"]) for x in films) if i not in known]
+
+    def belongs(i):
+        try:
+            return i, (u.tmdb(f"movie/{i}").get("belongs_to_collection") or {}).get("id")
+        except Exception:
+            return i, "?"
+    with ThreadPoolExecutor(8) as ex:
+        known.update({i: c for i, c in ex.map(belongs, new) if c != "?"})
+    found = []
+    for c in {known.get(str(x["id"])) for x in films} - ours - {None}:
+        try:
+            col = u.tmdb(f"collection/{c}", language="en-US")
+        except Exception:
+            continue
+        ps = [p for p in col["parts"] if "" < (p.get("release_date") or "") <= OUT_NOW and p.get("vote_count", 0) >= 200 and not p.get("adult") and 99 not in p["genre_ids"]]
+        votes = sum(p["vote_count"] for p in ps)
+        if len(ps) >= 3 and sum(p["vote_average"] * p["vote_count"] for p in ps) / votes >= 6.2:
+            found.append((votes, re.sub(r"\s*(\(.*?\))?\s*Collection$", "", col["name"]).replace("&", "and").replace(":", "").replace("/", " ").strip(), [p["id"] for p in ps]))
+    out = {}
+    for _, name, ids in sorted(found, reverse=True)[:MORE]:
+        got = in_order(ids)
+        if len(got) >= 3 and name not in SERIES:
+            out[name] = got
+    return out
+
+
+def shuffled(found, n=60):
+    """A different pick of the good ones every week."""
+    found = list({x["id"]: x for x in found if x.get("poster_path")}.values())
+    random.Random(f"{TODAY.isocalendar()[:2]}").shuffle(found)
+    return [x["id"] for x in found[:n]]
+
+
+def movie_night():
+    base = {"with_runtime.gte": 75, "with_runtime.lte": 119, "primary_release_date.lte": OUT_NOW, "without_genres": "99,16"}
+    en = {**base, "with_original_language": "en", "vote_count.gte": 2500, "vote_average.gte": 7}
+    kinds = {"Top Picks": {**en, "vote_count.gte": 5000, "vote_average.gte": 7.3}, "Comedy": {**en, "with_genres": "35", "vote_average.gte": 6.7}, "Action": {**en, "with_genres": "28", "vote_average.gte": 6.7},
+             "Thriller": {**en, "with_genres": "53", "without_genres": "99,16,27"}, "Mystery": {**en, "with_genres": "9648", "without_genres": "99,16,27", "vote_average.gte": 6.7},
+             "Under 90 Minutes": {**en, "with_runtime.lte": 89, "vote_count.gte": 1200, "vote_average.gte": 6.7},
+             "Arabic": {**base, "with_original_language": "ar", "vote_count.gte": 8, "vote_average.gte": 6.3, "primary_release_date.gte": "1995-01-01", "language": "ar"}}
+    return {k: [film(d) for d in details(shuffled(discover(6, **q)), lang="ar" if k == "Arabic" else "en-US")] for k, q in kinds.items()}
+
+
+def family_night():
+    fit = lambda d: kids.rated(d, ["G", "PG"]) and not {27, 53, 80, 10749, 10752} & {g["id"] for g in d["genres"]}
+    q = {"with_original_language": "en", "certification_country": "US", "certification.lte": "PG", "with_genres": "10751", "vote_average.gte": 6.8}
+    get = lambda **x: kids.titles("movie", 0, fit, ids=shuffled(discover(8, **{**q, **x}), 90))[:60]
+    dubbed = json.loads(kids.DB.read_text("utf8"))["lists"]["movies-dubbed"] if kids.DB.exists() else []
+    return {"Everyone": get(**{"vote_count.gte": 1500, "primary_release_date.lte": OUT_NOW}),
+            "New": kids.titles("movie", 0, fit, ids=[x["id"] for x in discover(3, **{**q, "vote_average.gte": 6, "vote_count.gte": 60, "sort_by": "primary_release_date.desc", "primary_release_date.lte": OUT_NOW,
+                                                                                    "primary_release_date.gte": str(TODAY - dt.timedelta(days=730))})]),
+            "Arabic Dubbed": dubbed[:100]}
+
+
+def classics():
+    out, best = {}, []
+    for d in range(1940, 2000, 10):
+        found = [x for x in discover(4, with_original_language="ar", language="ar", without_genres="99", **{"with_runtime.gte": 60, "vote_count.gte": 3, "vote_average.gte": 6.5,
+                 "primary_release_date.gte": f"{d}-01-01", "primary_release_date.lte": f"{d + 9}-12-31"}) if x.get("poster_path")]
+        best += found
+        out[f"{d}s"] = [film(x) for x in details([x["id"] for x in found[:50]], lang="ar")]
+    # votes are few, so a handful of 10s shouldn't beat a well-known film
+    best.sort(key=lambda x: -(x["vote_average"] * x["vote_count"] + 6.5 * 15) / (x["vote_count"] + 15))
+    return {"Best": [film(x) for x in details([x["id"] for x in best if x["vote_count"] >= 8][:60], lang="ar")], **{k: v for k, v in out.items() if v}}
+
+
+def winners(qid):
+    q = f'SELECT ?i ?t ?l WHERE {{ wd:{qid} rdfs:label ?l. FILTER(lang(?l)="en") ?f p:P166 ?s; wdt:P345 ?i. ?s ps:P166 wd:{qid}; pq:P585 ?t. }}'
+    req = urllib.request.Request("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q), headers={"User-Agent": "yemen-shows add-on (github.com/mjcoding99/yemen-shows)"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        rows = json.load(r)["results"]["bindings"]
+    print("AWARD", qid, rows[0]["l"]["value"] if rows else None)
+    when = {}
+    for x in rows:  # people who won for the film are listed too, with nm ids
+        if x["i"]["value"].startswith("tt"):
+            when[x["i"]["value"]] = max(x["t"]["value"], when.get(x["i"]["value"], ""))
+
+    def number(i):
+        try:
+            return next((x["id"] for x in u.tmdb(f"find/{i}", external_source="imdb_id")["movie_results"]), None)
+        except Exception:
+            return None
+    with ThreadPoolExecutor(8) as ex:
+        return [film(d) for d in details([i for i in ex.map(number, sorted(when, key=when.get, reverse=True)) if i])]
+
+
+def ramadan_year(ahead=60):
+    """The Ramadan that is on or coming up, or else the last one."""
+    return max((y for y, (a, _) in RAMADAN.items() if str(TODAY + dt.timedelta(days=ahead)) >= a), default=min(RAMADAN))
+
+
+def ramadan_shows(year):
+    a, b = (dt.date.fromisoformat(x) for x in RAMADAN[year])
+    found = discover(8, "tv", language="ar", with_original_language="ar", sort_by="popularity.desc", without_genres="99,10762,10763,10764,10767",
+                     **{"first_air_date.gte": str(a - dt.timedelta(days=5)), "first_air_date.lte": str(b)})
+    return [film(d) for d in details([x["id"] for x in found if x.get("poster_path")][:100], "tv", "ar")]
+
+
+def reciters(old):
+    out = {}
+    for slug, (cid, _) in QURAN.items():
+        was = old.get(slug, {})
+        ch = kids.channel(slug, cid, was, keep=lambda v: RECITAL.search(v[1]) and u.seconds(v[2]) >= 240, longest=6 * 3600, lang=("ar", "YE"))
+        out[slug] = ch if any(ch["videos"].values()) else was
+    return out
+
+
+def main():
+    db = json.loads(DB.read_text("utf8")) if DB.exists() else {}
+    if db.get("version") != VERSION:
+        db = {"version": VERSION, "series": {}, "more": {}, "lists": {}, "quran": {}, "member": db.get("member", {})}
+    day, week = str(TODAY), "%d-%d" % TODAY.isocalendar()[:2]
+    failed = []
+
+    def attempt(label, fn, keep):
+        try:
+            got = fn()
+            if got:
+                return got
+        except Exception as e:
+            print("kept", label, repr(e)[:200])
+        failed.append(label)
+        return keep
+
+    if db.get("day") != day:
+        db["series"] = attempt("series", lambda: series(db), db["series"])
+        y = ramadan_year()
+        db["lists"]["ramadan"] = {"Arab Series": attempt("ramadan", lambda: ramadan_shows(y), db["lists"].get("ramadan", {}).get("Arab Series", [])),
+                                  "Last Ramadan": attempt("last ramadan", lambda: ramadan_shows(y - 1), db["lists"].get("ramadan", {}).get("Last Ramadan", [])) if y - 1 in RAMADAN else []}
+        db["quran"] = attempt("quran", lambda: reciters(db["quran"]), db["quran"])
+        db["day"] = day
+    if db.get("week") != week:
+        for label, fn in (("movie-night", movie_night), ("family-night", family_night), ("classics", classics)):
+            db["lists"][label] = attempt(label, fn, db["lists"].get(label, {}))
+        db["lists"]["awards"] = {k: attempt(k, lambda: winners(q), db["lists"].get("awards", {}).get(k, [])) for k, q in AWARDS.items()}
+        db["more"] = attempt("more", lambda: more(db), db["more"])
+        db["week"] = None if failed else week
+    DB.write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")) + "\n", "utf8")
+    for k, v in {**db["series"], **{"+ " + k: v for k, v in db["more"].items()}}.items():
+        print("MOVIES", k, [(t["name"], t["releaseInfo"]) for t in v])
+    for c, opts in db["lists"].items():
+        for k, v in opts.items():
+            print("MOVIES", c, "/", k, len(v), [t["name"] for t in v][:60])
+    for k, v in db["quran"].items():
+        print("MOVIES quran", k, bool(v.get("logo")), {n: [x[1][:60] + " " + str(x[2]) for x in y[:6]] for n, y in v["videos"].items()})
+    return 0
+
+
+ROWS = [("movie", "movie-series", "Movie Series"), ("movie", "movie-night", "Movie Night"), ("movie", "family-night", "Family Night"),
+        ("movie", "classics", "Arabic Classics"), ("movie", "awards", "Award Winners"), ("series", "ramadan", "Ramadan")]
+
+
+def build(emit):
+    """Called by update.py: writes the rows with `emit` and returns their manifest entries."""
+    if not DB.exists():
+        return []
+    db = json.loads(DB.read_text("utf8"))
+    lists = {k: dict(v) for k, v in db["lists"].items()}
+    lists["movie-series"] = {"More Series": [t for v in db["more"].values() for t in v], **db["series"], **db["more"]}
+    reciters = []
+    for slug, (_, name) in QURAN.items():
+        ch = db["quran"].get(slug) or {"videos": {}}
+        base = kids.show(emit, f"yemen:quran-{slug}", name, "تلاوات من القناة على يوتيوب", ch, ("الأكثر مشاهدة", "الجديد"))
+        if base:
+            reciters.append(base)
+    lists.setdefault("ramadan", {})["Quran"] = reciters
+    entries = []
+    for kind, cid, name in ROWS:
+        opts = {k: v for k, v in lists.get(cid, {}).items() if v}
+        if not opts:
+            continue
+        for k, v in opts.items():
+            emit(f"catalog/{kind}/{cid}/genre={k}", {"metas": list({t["id"]: t for t in v}.values())})
+        emit(f"catalog/{kind}/{cid}", {"metas": next(iter(opts.values()))})
+        entries.append({"type": kind, "id": cid, "name": name, "extra": [{"name": "genre", "isRequired": True, "options": list(opts)}],
+                        "extraSupported": ["genre"], "extraRequired": ["genre"], "genres": list(opts)})
+    return entries
+
+
+if __name__ == "__main__":
+    sys.exit(main())

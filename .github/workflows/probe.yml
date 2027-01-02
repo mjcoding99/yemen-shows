@@ -4,10 +4,11 @@ on:
     branches: [probe]
 jobs:
   p:
+    permissions: {contents: write}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: python3 tests/probe.py
+        run: python3 kids.py; python3 movies.py; python3 update.py > /dev/null; python3 tests/probe2.py; git add -A; git -c user.name=p -c user.email=p@p commit -qm built; git push -qf origin HEAD:probe-built
