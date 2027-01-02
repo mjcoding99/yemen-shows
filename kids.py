@@ -83,6 +83,8 @@ RAMADAN = {
     "ramadan-zaky": ("Ramadan with Zaky", "Ramadan reminders in English", ["PLVhRNB9aLU4ip4uRr02mACvZckz45eVuI", "PL57B7C8C7309D11C2"])}
 LONG = 15 * 60  # the Samsung app stops after every video, so the long ones come first
 HAND = json.loads((u.ROOT / "data" / "kids_arabic.json").read_text("utf8"))
+# Live channels: cards only. The ids belong to the live TV add-on already in this household's setup, which answers for them.
+LIVE = json.loads((u.ROOT / "data" / "kids_live.json").read_text("utf8"))
 SKIP = re.compile(r"trailer|teaser|unboxing|🔴|\blive\b|24/7|بث مباشر|halloween|scary|horror|zombie|هالوين|رعب|مخيف", re.I)
 
 # Rated for children, but spooky, violent or not clearly for kids
@@ -198,7 +200,7 @@ def lists():
                                with_genres="10762", with_original_language="ar")}
 
 
-ROWS = [("series", "ramadan", "رمضان · Ramadan"), ("series", "channels-ar", "قنوات الأطفال"), ("series", "channels-islamic", "قنوات إسلامية · Islamic Channels"), ("series", "channels-en", "Kids Channels"), ("series", "bedtime", "وقت النوم · Bedtime"), ("series", "shows-little", "Little Ones Shows"),
+ROWS = [("series", "ramadan", "رمضان · Ramadan"), ("series", "channels-ar", "قنوات الأطفال"), ("tv", "live-ar", "بث مباشر · Live Arabic TV"), ("tv", "live-en", "Live Kids TV"), ("series", "channels-islamic", "قنوات إسلامية · Islamic Channels"), ("series", "channels-en", "Kids Channels"), ("series", "bedtime", "وقت النوم · Bedtime"), ("series", "shows-little", "Little Ones Shows"),
         ("movie", "movies-dubbed", "أفلام مدبلجة بالعربي"),
         ("movie", "movies-little", "Little Ones Movies"), ("series", "shows-dubbed", "كرتون مدبلج بالعربي"), ("series", "islamic", "كرتون إسلامي"),
         ("series", "shows-arabic", "كرتون عربي"), ("movie", "movies-disney", "Disney and Pixar"),
@@ -261,7 +263,7 @@ def ramadan_near():
 
 
 def build(db):
-    files, rows = {}, {k: v for k, v in db["lists"].items()}
+    files, rows = {}, {**db["lists"], **LIVE}
 
     def emit(path, obj):
         files[path + ".json"] = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
@@ -280,7 +282,7 @@ def build(db):
     for kind in ("movie", "series"):
         found = {}
         for k, c in [(k, c) for k, c, _ in have] + extra:
-            for t in rows.get(c, []) if k == kind else []:
+            for t in rows.get(c, []) if k == kind or k == "tv" and kind == "series" else []:
                 card = {x: t[x] for x in ("id", "type", "name", "poster", "posterShape", "releaseInfo") if t.get(x)}
                 found.setdefault(t["id"], (card, set()))[1].update({t["name"], *t.get("aka", [])})
         for q, cards in find(list(found.values())).items():
@@ -292,8 +294,8 @@ def build(db):
         for kind in ("movie", "series"):
             emit(f"catalog/{kind}/find/search={typed}", {"metas": kinds.get(kind, [])})
     res = [{"name": n, "types": ["series"], "idPrefixes": ["kids:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.3.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
-                      "logo": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f9f8.png", "types": ["series", "movie"],
+    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.4.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
+                      "logo": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f9f8.png", "types": ["series", "movie", "tv"],
                       "resources": ["catalog", *res], "catalogs": [*({"type": k, "id": c, "name": n} for k, c, n in have),
                                                               *({"type": t, "id": "find", "name": "Kids", "extra": [{"name": "search", "isRequired": True}],
                                                                  "extraSupported": ["search"], "extraRequired": ["search"]} for t in ("series", "movie"))]})

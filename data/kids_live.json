@@ -1,0 +1,286 @@
+{
+ "live-ar": [
+  {
+   "id": "lt:categories:kids:b7d61fee7f5fb94a",
+   "type": "tv",
+   "name": "سبيستون",
+   "aka": [
+    "Spacetoon"
+   ],
+   "poster": "https://upload.wikimedia.org/wikipedia/en/2/2b/Spacetoon_logo.png",
+   "logo": "https://upload.wikimedia.org/wikipedia/en/2/2b/Spacetoon_logo.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:8ce9b53cdbd51fc2",
+   "type": "tv",
+   "name": "MBC 3",
+   "aka": [
+    "ام بي سي 3"
+   ],
+   "poster": "https://i.imgur.com/PVt8OPN.png",
+   "logo": "https://i.imgur.com/PVt8OPN.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:16b2761d8a027329",
+   "type": "tv",
+   "name": "كرتون نتورك بالعربية",
+   "aka": [
+    "Cartoon Network Arabic"
+   ],
+   "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Cartoon_Network_Arabic_logo.png/960px-Cartoon_Network_Arabic_logo.png",
+   "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Cartoon_Network_Arabic_logo.png/960px-Cartoon_Network_Arabic_logo.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:609376e605878249",
+   "type": "tv",
+   "name": "نيك جونيور العربية",
+   "aka": [
+    "Nick Jr. Arabia"
+   ],
+   "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png",
+   "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:e41654048fb1c736",
+   "type": "tv",
+   "name": "نيكلوديون العربية",
+   "aka": [
+    "Nickelodeon Arabia"
+   ],
+   "poster": "https://i.imgur.com/E84jnP8.png",
+   "logo": "https://i.imgur.com/E84jnP8.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:3956cee8984cd024",
+   "type": "tv",
+   "name": "أطفال ومواهب",
+   "aka": [
+    "Atfal & Mawaheb"
+   ],
+   "poster": "https://i.imgur.com/Y2BqP9m.png",
+   "logo": "https://i.imgur.com/Y2BqP9m.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:ae8a7f55dcea15e1",
+   "type": "tv",
+   "name": "JimJam",
+   "aka": [
+    "جيم جام"
+   ],
+   "poster": "https://i.imgur.com/ODhkYyx.png",
+   "logo": "https://i.imgur.com/ODhkYyx.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  }
+ ],
+ "live-en": [
+  {
+   "id": "lt:categories:kids:3d3c025b92b9a277",
+   "type": "tv",
+   "name": "PBS KIDS",
+   "aka": [],
+   "poster": "https://i.imgur.com/fg8c9WK.png",
+   "logo": "https://i.imgur.com/fg8c9WK.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:f1de6508a7b1640c",
+   "type": "tv",
+   "name": "Super Simple Songs Live",
+   "aka": [],
+   "poster": "https://i.imgur.com/3k4F7O9.png",
+   "logo": "https://i.imgur.com/3k4F7O9.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:af9112b48899983f",
+   "type": "tv",
+   "name": "BabyTV",
+   "aka": [],
+   "poster": "https://i.imgur.com/4BDJ5FT.png",
+   "logo": "https://i.imgur.com/4BDJ5FT.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:6efd28aedf8b4eed",
+   "type": "tv",
+   "name": "Baby Shark TV",
+   "aka": [],
+   "poster": "https://i.imgur.com/SbBKr8L.png",
+   "logo": "https://i.imgur.com/SbBKr8L.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:62e5ed1fd97deb40",
+   "type": "tv",
+   "name": "BabyFirst",
+   "aka": [],
+   "poster": "https://i.imgur.com/WxLHBwu.png",
+   "logo": "https://i.imgur.com/WxLHBwu.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:e20e691d12ab8b65",
+   "type": "tv",
+   "name": "Disney Jr.",
+   "aka": [
+    "Disney Junior"
+   ],
+   "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/2024_Disney_Jr._Logo.svg/960px-2024_Disney_Jr._Logo.svg.png",
+   "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/2024_Disney_Jr._Logo.svg/960px-2024_Disney_Jr._Logo.svg.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:24f2a8305253967c",
+   "type": "tv",
+   "name": "Nick Jr.",
+   "aka": [],
+   "poster": "https://i.imgur.com/KT4tdQs.png",
+   "logo": "https://i.imgur.com/KT4tdQs.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:9a72d8d7755a65e0",
+   "type": "tv",
+   "name": "Cartoonito",
+   "aka": [],
+   "poster": "https://i.imgur.com/B29D2s1.png",
+   "logo": "https://i.imgur.com/B29D2s1.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:75149df07380ff0d",
+   "type": "tv",
+   "name": "Teletubbies TV",
+   "aka": [],
+   "poster": "https://i.imgur.com/J9iWjWL.png",
+   "logo": "https://i.imgur.com/J9iWjWL.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:24077041497da3e8",
+   "type": "tv",
+   "name": "TVOKids",
+   "aka": [],
+   "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Tvokids-logo.svg/960px-Tvokids-logo.svg.png",
+   "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Tvokids-logo.svg/960px-Tvokids-logo.svg.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:c52b1a04b0e5b5bf",
+   "type": "tv",
+   "name": "Tiny Pop",
+   "aka": [],
+   "poster": "https://i.imgur.com/zCTf71x.png",
+   "logo": "https://i.imgur.com/zCTf71x.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:475cc13bb91a5d1c",
+   "type": "tv",
+   "name": "ABC Kids",
+   "aka": [],
+   "poster": "https://static.wikia.nocookie.net/logopedia/images/2/29/ABC_Kids_%282020%29.svg/revision/latest/scale-to-width-down/512",
+   "logo": "https://static.wikia.nocookie.net/logopedia/images/2/29/ABC_Kids_%282020%29.svg/revision/latest/scale-to-width-down/512",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:784ef01ca2e9550b",
+   "type": "tv",
+   "name": "Mr Bean Animated",
+   "aka": [],
+   "poster": "https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png",
+   "logo": "https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:de1020208ea356f3",
+   "type": "tv",
+   "name": "HappyKids",
+   "aka": [],
+   "poster": "https://i.imgur.com/cPrUCFw.png",
+   "logo": "https://i.imgur.com/cPrUCFw.png",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  },
+  {
+   "id": "lt:categories:kids:8f6dc83a6b1bf7f6",
+   "type": "tv",
+   "name": "Duck TV",
+   "aka": [],
+   "poster": "https://static.wikia.nocookie.net/logopedia/images/b/bc/Duck_TV.svg/revision/latest?cb=20191212111607",
+   "logo": "https://static.wikia.nocookie.net/logopedia/images/b/bc/Duck_TV.svg/revision/latest?cb=20191212111607",
+   "posterShape": "square",
+   "genres": [
+    "Kids"
+   ]
+  }
+ ]
+}
