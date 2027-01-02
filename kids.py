@@ -2,9 +2,9 @@
 """Builds "Kids": YouTube channels made for children (Arabic and English) and age-rated movies and shows.
 
 Nothing gets in by keyword: channels are listed by hand, and movies and shows must carry a US
-children's rating on TMDB. There is no search catalog, so a Kids profile can't search its way out.
+children's rating on TMDB. Search only finds titles that passed the same checks: every answer is a file made here.
 """
-import datetime as dt, json, re, sys
+import datetime as dt, json, re, sys, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 
 import update as u
@@ -163,7 +163,8 @@ def titles(kind, pages, ok, lang="en-US", ids=(), **q):
     return [{"id": (d.get("external_ids") or {}).get("imdb_id") or f"tmdb:{d['id']}", "type": "movie" if kind == "movie" else "series",
              "name": d.get("title") or d.get("name"), "poster": f"{IMG}w500{d['poster_path']}", "posterShape": "poster",
              "releaseInfo": (d.get("release_date") or d.get("first_air_date") or "")[:4], "description": d.get("overview") or "",
-             "genres": [g["name"] for g in d["genres"]]} for d in found]
+             "genres": [g["name"] for g in d["genres"]],
+             "aka": sorted({d.get(k) for k in ("original_title", "original_name") if d.get(k)})} for d in found]
 
 
 def rated(d, allowed):
@@ -189,6 +190,9 @@ def lists():
         "movies-family": titles("movie", 5, lambda d: pg(d) and not genre(d) & {27, 53, 80, 10749, 10752}, with_genres="16,10751", with_original_language="en",
                                 **{"certification.lte": "PG", "vote_count.gte": 500, "vote_average.gte": 6.3}, **movie),
         "shows-family": titles("tv", 8, lambda d: rated(d, ["TV-Y", "TV-G"]) and 16 in genre(d), with_genres="16,10751", with_original_language="en", **{"vote_count.gte": 30}),
+        # not shown as rows, only found by searching
+        "find-movies": titles("movie", 30, lambda d: pg(d) and not genre(d) & {27, 53, 80, 10749, 10752}, with_genres="16|10751", **{"certification.lte": "PG", "vote_count.gte": 120, **movie}),
+        "find-shows": titles("tv", 20, lambda d: rated(d, ["TV-Y", "TV-G"]) and genre(d) & {16, 10751, 10762}, with_genres="16|10751|10762", **{"vote_count.gte": 10}),
         "shows-arabic": titles("tv", 3, lambda d: {10762, 16} & genre(d) and not genre(d) & {80, 9648, 10768} and not rated(d, ["TV-14", "TV-MA"]), "ar",
                                with_genres="10762", with_original_language="ar")}
 
@@ -222,6 +226,32 @@ def show(emit, i, name, about, ch, names):
     return base
 
 
+def spellings(name):
+    """The ways somebody may type a title: without accents or punctuation, and without the Arabic article."""
+    flat = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
+    flat = flat.translate(str.maketrans("أإآٱىة", "ااااية".replace("ة", "ه")))
+    out = {name, flat}
+    for n in (name, flat):
+        out |= {re.sub(r"[^\w\s]", "", n), re.sub(r"[^\w\s]", " ", n)}
+    return {re.sub(r"\s+", " ", n).strip().lower() for n in out}
+
+
+def find(cards):
+    """{typed text: cards}, for every beginning of a title or of a word in it."""
+    hits = {}
+    for rank, (card, names) in enumerate(cards):
+        for name in {s for n in names for s in spellings(n)}:
+            words = name.split()
+            for i in range(len(words)):
+                for tail in {" ".join(words[i:]), re.sub(r"^ال(?=\w{3})", "", " ".join(words[i:]))}:
+                    for l in range(2, min(len(tail), 60) + 1):
+                        if l <= 16 or l == len(tail) or tail[l] == " ":
+                            score = (i > 0, rank)
+                            at = hits.setdefault(tail[:l].strip(), {})
+                            at[card["id"]] = min(at.get(card["id"], ((9,), None)), (score, card), key=lambda x: x[0])
+    return {q: [c for _, c in sorted(v.values(), key=lambda x: x[0])[:24]] for q, v in hits.items() if len(q) > 1}
+
+
 def ramadan_near():
     """From six weeks before Ramadan until a week after it."""
     from movies import RAMADAN as dates
@@ -243,11 +273,24 @@ def build(db):
         rows[row] = [c for c in cards if c]
     have = [r for r in ROWS if rows.get(r[1])]
     for kind, cid, _ in have:
-        emit(f"catalog/{kind}/{cid}", {"metas": rows[cid]})
+        emit(f"catalog/{kind}/{cid}", {"metas": [{k: v for k, v in t.items() if k != "aka"} for t in rows[cid]]})
+    extra = [("series", "find-shows"), ("movie", "find-movies")]
+    for kind in ("movie", "series"):
+        found = {}
+        for k, c in [(k, c) for k, c, _ in have] + extra:
+            for t in rows.get(c, []) if k == kind else []:
+                card = {x: t[x] for x in ("id", "type", "name", "poster", "posterShape", "releaseInfo") if t.get(x)}
+                found.setdefault(t["id"], (card, set()))[1].update({t["name"], *t.get("aka", [])})
+        for q, cards in find(list(found.values())).items():
+            for typed in {q, q[0].upper() + q[1:], " ".join(w[0].upper() + w[1:] for w in q.split(" ") if w)}:
+                if "/" not in typed:
+                    emit(f"catalog/{kind}/find/search={typed}", {"metas": cards})
     res = [{"name": n, "types": ["series"], "idPrefixes": ["kids:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.2.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
+    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.3.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
                       "logo": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f9f8.png", "types": ["series", "movie"],
-                      "resources": ["catalog", *res], "catalogs": [{"type": k, "id": c, "name": n} for k, c, n in have]})
+                      "resources": ["catalog", *res], "catalogs": [*({"type": k, "id": c, "name": n} for k, c, n in have),
+                                                              *({"type": t, "id": "find", "name": "Kids", "extra": [{"name": "search", "isRequired": True}],
+                                                                 "extraSupported": ["search"], "extraRequired": ["search"]} for t in ("series", "movie"))]})
     write(OUT, files, "**/*.json")
     return {c: len(rows[c]) for _, c, _ in have}
 
@@ -266,7 +309,7 @@ def main():
         for slug, (_, _, pids) in {**BEDTIME, **RAMADAN}.items():
             db["channels"][slug] = playlists(slug, pids, db["channels"].get(slug, {}))
         db["day"] = today
-    if not db["lists"] or u.NOW.weekday() == 0 and db.get("listed") != today:
+    if "find-movies" not in db["lists"] or u.NOW.weekday() == 0 and db.get("listed") != today:
         try:
             db["lists"], db["listed"] = lists(), today
         except Exception as e:
