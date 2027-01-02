@@ -37,6 +37,9 @@ QURAN = {
     "alafasy": ("UCmMcOjsVehVlEOteyrhjI2Q", "مشاري العفاسي"), "ghamdi": ("UCL8fnPgqDPPBbUphwdv99og", "سعد الغامدي"),
     "abdulbasit": ("UCt2q-yViX-xRLjt3Si81EFQ", "عبد الباسط عبد الصمد"), "muaiqly": ("UCIiZpxs209kndl6lr34vBPw", "ماهر المعيقلي"),
     "dosari": ("UCCoB7Hf8gjQzpAyzhvx7Ktg", "ياسر الدوسري"), "omar": ("UCvv7gvo7ZtNd0FTUGNdKs1w", "Omar Hisham Al Arabi")}
+# TMDB's numbers for the services in the US, and (tab, movie genre, show genre)
+SERVICES = {"netflix": ("Netflix", 8), "disney": ("Disney+", 337), "prime": ("Prime Video", 9), "apple": ("Apple TV+", 350), "max": ("HBO Max", 1899)}
+GENRES = [("Comedy", "35", "35"), ("Action", "28", "10759"), ("Drama", "18", "18"), ("Crime and Thriller", "53|80", "80"), ("Family", "10751", "10751")]
 RECITAL = re.compile(r"سور[ةه]|قر[آا]ن|تلاو|جزء|ختم|رقية|أذكار|surah?h?|quran|juz", re.I)
 
 
@@ -76,6 +79,36 @@ def in_order(ids, lang="en-US"):
 
 def parts(cid):
     return u.tmdb(f"collection/{cid}", language="en-US")["parts"]
+
+
+def previews(found, db, kind):
+    """Cards straight from a discover list; only the IMDb id needs a lookup, once per title."""
+    found = [x for x in {x["id"]: x for x in found}.values() if x.get("poster_path") and not EXPLICIT.search(x.get("title") or "")]
+    known = db.setdefault("imdb", {})
+    key = lambda x: f"{kind}{x['id']}"
+
+    def one(x):
+        try:
+            return key(x), u.tmdb(f"{kind}/{x['id']}/external_ids").get("imdb_id") or ""
+        except Exception:
+            return key(x), None
+    with ThreadPoolExecutor(16) as ex:
+        known.update({k: v for k, v in ex.map(one, [x for x in found if key(x) not in known]) if v is not None})
+    return [{**film({**x, "genres": []}), "id": known.get(key(x)) or f"tmdb:{x['id']}"} for x in found]
+
+
+def by_genre(db):
+    out = {}
+    for slug, (_, provider) in SERVICES.items():
+        for kind, col, votes in (("movie", 1, 100), ("tv", 2, 20)):
+            out[f"{slug}.{kind}"] = {g[0]: previews(discover(3, kind, sort_by="popularity.desc", with_genres=g[col], watch_region="US", with_watch_providers=provider,
+                                                             **{"vote_count.gte": votes, "without_genres": "99" if kind == "movie" else "99,10763,10764,10767"}), db, kind) for g in GENRES}
+    for kind, date in (("movie", "primary_release_date"), ("tv", "first_air_date")):
+        out[f"decades.{kind}"] = {f"{y}s": previews(discover(5, kind, **{"sort_by": "popularity.desc", "vote_count.gte": 50, "without_genres": "99,10763,10764,10767", f"{date}.gte": f"{y}-01-01",
+                                                                         f"{date}.lte": min(f"{y + 9}-12-31", OUT_NOW)}), db, kind) for y in range(2020, 1949, -10)}
+    out["tv-genres.tv"] = {n: previews(discover(5, "tv", sort_by="popularity.desc", with_genres=g, **{"vote_count.gte": 50}), db, "tv") for n, g in (("Action and Adventure", "10759"), ("Sci-Fi and Fantasy", "10765"))}
+    out["yemen-tmdb.movie"] = {"Yemeni Movies": previews(discover(5, sort_by="popularity.desc", with_origin_country="YE", language="ar"), db, "movie")}
+    return out
 
 
 def series(db):
@@ -232,8 +265,8 @@ def main():
                                   "Last Ramadan": attempt("last ramadan", lambda: ramadan_shows(y - 1), db["lists"].get("ramadan", {}).get("Last Ramadan", [])) if y - 1 in RAMADAN else []}
         db["quran"] = attempt("quran", lambda: reciters(db["quran"]), db["quran"])
         db["day"] = day
-    if db.get("week") != week:
-        for label, fn in (("movie-night", movie_night), ("family-night", family_night), ("classics", classics)):
+    if db.get("week") != week or "browse" not in db["lists"]:
+        for label, fn in (("browse", lambda: by_genre(db)), ("movie-night", movie_night), ("family-night", family_night), ("classics", classics)):
             db["lists"][label] = attempt(label, fn, db["lists"].get(label, {}))
         db["lists"]["awards"] = {k: attempt(k, lambda: winners(q), db["lists"].get("awards", {}).get(k, [])) for k, q in AWARDS.items()}
         db["more"] = attempt("more", lambda: more(db), db["more"])
@@ -241,6 +274,8 @@ def main():
     DB.write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")) + "\n", "utf8")
     for k, v in {**db["series"], **{"+ " + k: v for k, v in db["more"].items()}}.items():
         print("MOVIES", k, [(t["name"], t["releaseInfo"]) for t in v])
+    for c, opts in db["lists"].pop("browse", {}).items():
+        print("BROWSE", c, {k: (len(v), [t["name"] for t in v[:4]]) for k, v in opts.items()})
     for c, opts in db["lists"].items():
         for k, v in opts.items():
             print("MOVIES", c, "/", k, len(v), [t["name"] for t in v][:60])
@@ -258,7 +293,8 @@ def build(emit):
     if not DB.exists():
         return []
     db = json.loads(DB.read_text("utf8"))
-    lists = {k: dict(v) for k, v in db["lists"].items()}
+    lists = {k: dict(v) for k, v in db["lists"].items() if k != "browse"}
+    browse = db["lists"].get("browse", {})
     lists["movie-series"] = {"More Series": [t for v in db["more"].values() for t in v], **db["series"], **db["more"]}
     reciters = []
     for slug, (_, name) in QURAN.items():
@@ -268,8 +304,11 @@ def build(emit):
             reciters.append(base)
     lists.setdefault("ramadan", {})["Quran"] = reciters
     entries = []
-    for kind, cid, name in ROWS:
-        opts = {k: v for k, v in lists.get(cid, {}).items() if v}
+    names = {**{k: v[0] for k, v in SERVICES.items()}, "decades": "Decades", "tv-genres": "TV Genres", "yemen-tmdb": "Yemen"}
+    rows = [(kind, cid, name, lists.get(cid, {})) for kind, cid, name in ROWS]
+    rows += [("movie" if k.endswith(".movie") else "series", k.split(".")[0], names[k.split(".")[0]], v) for k, v in browse.items()]
+    for kind, cid, name, opts in rows:
+        opts = {k: v for k, v in opts.items() if v}
         if not opts:
             continue
         for k, v in opts.items():

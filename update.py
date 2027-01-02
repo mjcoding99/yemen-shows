@@ -373,7 +373,7 @@ def build(db, cfg):
     extra = movies.build(emit)
     prefixes = ["yemen:", "tmdb:"] + sorted(imdb_ids)
     emit("manifest", {
-        "id": "com.mjcoding99.yemenshows", "version": "1.3.1", "name": "Yemen Shows",
+        "id": "com.mjcoding99.yemenshows", "version": "1.4.0", "name": "Yemen Shows",
         "description": "Yemeni series, linked to the episodes their channels publish on YouTube.",
         "logo": "https://flagcdn.com/w320/ye.png", "types": ["series", "movie"],
         "resources": ["catalog", {"name": "meta", "types": ["series"], "idPrefixes": prefixes},
