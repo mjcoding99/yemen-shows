@@ -294,7 +294,7 @@ def build(db):
         for kind in ("movie", "series"):
             emit(f"catalog/{kind}/find/search={typed}", {"metas": kinds.get(kind, [])})
     res = [{"name": n, "types": ["series"], "idPrefixes": ["kids:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.4.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
+    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.5.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
                       "logo": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f9f8.png", "types": ["series", "movie", "tv"],
                       "resources": ["catalog", *res], "catalogs": [*({"type": k, "id": c, "name": n} for k, c, n in have),
                                                               *({"type": t, "id": "find", "name": "Kids", "extra": [{"name": "search", "isRequired": True}],

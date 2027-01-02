@@ -2,7 +2,7 @@ name: Update shows
 on:
   push:
     branches: [main]
-    paths: [update.py, pick.py, ask.py, kids.py, movies.py, data/kids_arabic.json, data/kids_live.json, "web/**", config.json, .github/workflows/update.yml]
+    paths: [update.py, pick.py, ask.py, kids.py, movies.py, data/kids_arabic.json, data/kids_live.json, data/live_logos.json, live_logos.py, "web/**", config.json, .github/workflows/update.yml]
   workflow_dispatch:
   schedule:
     - cron: "23 * * 1-3 *"   # hourly around Ramadan
@@ -41,6 +41,9 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python3 kids.py
+      - name: Live channel tiles
+        continue-on-error: true
+        run: pip install -q pillow && python3 live_logos.py
       - name: Check before publishing
         run: python3 tests/test_rows.py
       - name: Save
