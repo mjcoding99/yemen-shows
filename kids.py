@@ -246,7 +246,7 @@ def find(cards):
             for i in range(len(words)):
                 for tail in {" ".join(words[i:]), re.sub(r"^ال(?=\w{3})", "", " ".join(words[i:]))}:
                     for l in range(2, min(len(tail), 60) + 1):
-                        if l <= 16 or l == len(tail) or tail[l] == " ":
+                        if l <= 12 or i == 0 and (l <= 20 or l == len(tail) or tail[l] == " "):
                             score = (i > 0, rank)
                             at = hits.setdefault(tail[:l].strip(), {})
                             at[card["id"]] = min(at.get(card["id"], ((9,), None)), (score, card), key=lambda x: x[0])
@@ -276,6 +276,7 @@ def build(db):
     for kind, cid, _ in have:
         emit(f"catalog/{kind}/{cid}", {"metas": [{k: v for k, v in t.items() if k != "aka"} for t in rows[cid]]})
     extra = [("series", "find-shows"), ("movie", "find-movies")]
+    answers = {}
     for kind in ("movie", "series"):
         found = {}
         for k, c in [(k, c) for k, c, _ in have] + extra:
@@ -285,7 +286,11 @@ def build(db):
         for q, cards in find(list(found.values())).items():
             for typed in {q, q[0].upper() + q[1:], " ".join(w[0].upper() + w[1:] for w in q.split(" ") if w)}:
                 if "/" not in typed:
-                    emit(f"catalog/{kind}/find/search={typed}", {"metas": cards})
+                    answers.setdefault(typed, {})[kind] = cards
+    # an empty answer where only the other kind has one: Nuvio shows an error box for a missing file
+    for typed, kinds in answers.items():
+        for kind in ("movie", "series"):
+            emit(f"catalog/{kind}/find/search={typed}", {"metas": kinds.get(kind, [])})
     res = [{"name": n, "types": ["series"], "idPrefixes": ["kids:"]} for n in ("meta", "stream")]
     emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.3.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
                       "logo": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f9f8.png", "types": ["series", "movie"],
