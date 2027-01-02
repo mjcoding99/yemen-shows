@@ -11,7 +11,7 @@ import update as u
 from pick import write
 
 OUT, DB = u.DOCS / "kids", u.ROOT / "data" / "kids.json"
-IMG, VERSION = "https://image.tmdb.org/t/p/", 5
+IMG, VERSION = "https://image.tmdb.org/t/p/", 6
 # slug: (channel id, name, about)
 ARABIC = {
     "kalamkids": ("UCdr_45nR1o2P4ycckLh1xOQ", "Kalam Kids", "تعلم الكلام بالعربي للصغار"),
@@ -30,6 +30,10 @@ ARABIC = {
     "blippi-ar": ("UCu7WS26vJdvMwHajtXoijSQ", "بليبي بالعربي", "يستكشف ويتعلم"),
     "pocoyo-ar": ("UCMBAwg9aNrF8mKqiDnLL4Kg", "بوكويو", "بوكويو وأصدقاؤه"),
     "majid": ("UCrvTAKeiHkB-ZTKxVBtk48A", "ماجد", "كرتون ماجد"),
+    "jad": ("UCZB2j3NJnZPTVnQqW0paFiA", "جاد وليلى", "كرتون لبناني للصغار"),
+    "bluey-ar": ("UCm0El674XYsAp0nAB2pHrRg", "بلوي بالعربي", "مغامرات بلوي وعائلتها"),
+    "pawpatrol-ar": ("UC5ruI1MG8tQS0mvVBdzX-9w", "باو باترول بالعربي", "دوريات المخلب"),
+    "fixies-ar": ("UCAfwGn6Xq-TscvdChnPrktQ", "ذا فيكسيز بالعربي", "كيف تعمل الأشياء"),
     "huroof": ("UCvr9YT7AwMTxKDqou3e_OUQ", "زاد الحروف", "تعليم الحروف والقراءة")}
 ISLAMIC = {
     "omarhana-ar": ("UCr3XqrfFHRy25Dcrm7RVD0w", "عمر وهناء", "أناشيد ورسوم إسلامية"),
@@ -57,6 +61,27 @@ ENGLISH = {
     "george": ("UCu7IDy0y-ZA0qaG51wrQY6w", "Curious George", "A curious little monkey"),
     "pawpatrol": ("UCSVSJ1OCSv5ClFgKFTHIDew", "PAW Patrol", "Rescue pups"),
     "thomas": ("UC0qrcKuayvbMtPj-WXNFylA", "Thomas & Friends", "Trains on Sodor")}
+# Playlists the channels made themselves. slug: (name, about, playlists)
+BEDTIME = {
+    "sleep-adam": ("تهويدات آدم ومشمش", "أغاني هادئة قبل النوم", ["PLrSBSFHjB6e38VAmwnZVy9xMp80vW0NR9"]),
+    "sleep-pocoyo-ar": ("حواديت بوكويو قبل النوم", "قصص هادئة بالعربي", ["PLM-3NKff82OBpxelflipQLTLbkcM617S-", "PLM-3NKff82OCjXZjp3T_CwK7F9XC4WO4P"]),
+    "sleep-quran": ("قصار السور قبل النوم", "المصحف المعلم للأطفال", ["UULPsciiPEQCUN-uos-crZAsPg"]),
+    "sleep-supersimple": ("Super Simple Lullabies", "Calm songs for falling asleep", ["PLdkj6XH8GYPTOoIkfvhzIoaYccAhxB-Lf", "PLdkj6XH8GYPQjrlk0Jwr2QtmBNOFSl6sG"]),
+    "sleep-cocomelon": ("CoComelon Bedtime", "Sleepy songs and winding down", ["PLT1rvk7Trkw4xhf8RoM8uVgfeVOLx2mzO", "PLT1rvk7Trkw61XTxvuIJW3DJxg70is1G6"]),
+    "sleep-heybear": ("Hey Bear Bedtime", "Slow shapes and soft music for babies", ["PLNT83Pmw8EuLQ_rH2buFSBBLCvIGoZMNV", "PLNT83Pmw8EuJt36S1wUiT-EdbQzVyGgNn"]),
+    "sleep-littlebabybum": ("Little Baby Bum Sleepy Time", "Lullabies", ["PL0VE_cI7-AYTinPK76z-C97SlltQ-fl6G", "PL0VE_cI7-AYT7C1qLO6BXxQif985XMY62"]),
+    "sleep-bluey": ("Bluey Bedtime Stories", "Storytime with the Heelers", ["PLbtUQWldWkKgtpjTES3tXrANadccjASxh"]),
+    "sleep-sesame": ("Goodnight, World!", "Sesame Street's bedtime podcast", ["PL8TioFHubWFuXGttoMKHqAfw4Z1HoXCRg"]),
+    "sleep-numberblocks": ("Numberblocks Bedtime Stories", "Bedtime stories", ["PL9swKX1PviEpFlFL9RrW1jRxn0j33n8BX"])}
+RAMADAN = {
+    "ramadan-omarhana": ("Omar & Hana Ramadan (English)", "Ramadan songs and stories", ["PLw37Cz21Cob3Rn9iqlmc44fHL2SAz4i7C", "PLw37Cz21Cob3d-3c8FFCowdcPdgQtMuGY"]),
+    "ramadan-ahlansimsim": ("رمضان مع أهلا سمسم", "ليالي رمضان في حي أهلا سمسم", ["PLc4t1-K0nthtHQJRUTVVgfzTMyng-FPS0", "PLc4t1-K0nthvxQ14Hac6V_UJYvEE3yk_2"]),
+    "ramadan-adam": ("رمضان مع آدم ومشمش", "قصص رمضان بالفصحى", ["PLrSBSFHjB6e1U0eM_Q6XxoMzFUiMU7wFN"]),
+    "ramadan-toyor": ("رمضانيات طيور الجنة", "أناشيد رمضان", ["PLSFPRCYhKyLkj9Gb2KlPG23pDTUQb9w1P", "PLSFPRCYhKyLlrZNNdhMwToG6BKdu1v77y", "PLSFPRCYhKyLms9X7pXgLeA_rZnDN81qmw"]),
+    "ramadan-belarabi": ("رمضان مع Kids bel Arabi", "رمضان للصغار", ["PLoLve4OWGe757HzAKFrqnphOeyKHdxaAP"]),
+    "ramadan-karameesh": ("رمضان كراميش", "أناشيد رمضان", ["PLx5rBXTJ-_zoMnU5SeYn6HNa3h9u1s9Rz"]),
+    "ramadan-zaky": ("Ramadan with Zaky", "Ramadan reminders in English", ["PLVhRNB9aLU4ip4uRr02mACvZckz45eVuI", "PL57B7C8C7309D11C2"])}
+LONG = 15 * 60  # the Samsung app stops after every video, so the long ones come first
 HAND = json.loads((u.ROOT / "data" / "kids_arabic.json").read_text("utf8"))
 SKIP = re.compile(r"trailer|teaser|unboxing|🔴|\blive\b|24/7|بث مباشر|halloween|scary|horror|zombie|هالوين|رعب|مخيف", re.I)
 
@@ -67,17 +92,17 @@ LEAVE_OUT = {"The Nightmare Before Christmas", "Frankenweenie", "The Black Cauld
              "قطعة 13", "إبن الشركة", "ممكن لحظة", "Farhat The Black Skorpion", "تونس 2050", "شديد وتمام", "الأزهر"}
 
 
-def videos(uploads, limit, lang):
-    found = u.youtube("VL" + uploads, pages=2, lang=lang)
-    return [v for v in found if 90 <= u.seconds(v[2]) <= 3 * 3600 and not SKIP.search(v[1])][:limit]
+def videos(uploads, limit, lang, keep=None, longest=3 * 3600):
+    found = [v for v in u.youtube("VL" + uploads, pages=3, lang=lang) if 90 <= u.seconds(v[2]) <= longest and not SKIP.search(v[1]) and (not keep or keep(v))]
+    return sorted(found[:limit * 2], key=lambda v: u.seconds(v[2]) < LONG)[:limit]
 
 
-def channel(slug, cid, old):
+def channel(slug, cid, old, lang=None, **how):
     """Most watched first, then the newest. UULP and UULF are YouTube's own lists without Shorts."""
     out = {}
     for season, prefix, n in (("1", "UULP", 50), ("2", "UULF", 30)):
         try:
-            got = videos(prefix + cid[2:], n, ("ar", "YE") if slug not in ENGLISH and slug not in ("omarhana", "zaky") else ("en", "US"))
+            got = videos(prefix + cid[2:], n, lang or (("ar", "YE") if slug not in ENGLISH and slug not in ("omarhana", "zaky") else ("en", "US")), **how)
         except Exception as e:
             print(slug, prefix, e)
             got = []
@@ -89,6 +114,17 @@ def channel(slug, cid, old):
         m = re.search(r'https://yt3\.(?:googleusercontent|ggpht)\.com/[\w/-]+(?==s\d+-c)', page)
         logo = m and m.group(0) + "=s600-c-k-c0x00ffffff-no-rj"
     return {"videos": out, "logo": logo}
+
+
+def playlists(slug, pids, old):
+    """One list out of a channel's own playlists, long videos first."""
+    found = {}
+    for pid in pids:
+        try:
+            found |= {v[0]: v for v in videos(pid, 60, ("ar", "YE") if re.search(r"[\u0600-\u06ff]", {**BEDTIME, **RAMADAN}[slug][0]) else ("en", "US"))}
+        except Exception as e:
+            print(slug, pid, e)
+    return {"videos": {"1": sorted(found.values(), key=lambda v: u.seconds(v[2]) < LONG)[:60] or old.get("videos", {}).get("1", [])}}
 
 
 def dubbed(kind, allowed):
@@ -157,11 +193,40 @@ def lists():
                                with_genres="10762", with_original_language="ar")}
 
 
-ROWS = [("series", "channels-ar", "قنوات الأطفال"), ("series", "channels-islamic", "قنوات إسلامية · Islamic Channels"), ("series", "channels-en", "Kids Channels"), ("series", "shows-little", "Little Ones Shows"),
+ROWS = [("series", "ramadan", "رمضان · Ramadan"), ("series", "channels-ar", "قنوات الأطفال"), ("series", "channels-islamic", "قنوات إسلامية · Islamic Channels"), ("series", "channels-en", "Kids Channels"), ("series", "bedtime", "وقت النوم · Bedtime"), ("series", "shows-little", "Little Ones Shows"),
         ("movie", "movies-dubbed", "أفلام مدبلجة بالعربي"),
         ("movie", "movies-little", "Little Ones Movies"), ("series", "shows-dubbed", "كرتون مدبلج بالعربي"), ("series", "islamic", "كرتون إسلامي"),
         ("series", "shows-arabic", "كرتون عربي"), ("movie", "movies-disney", "Disney and Pixar"),
         ("series", "shows-family", "Cartoons"), ("movie", "movies-family", "Family Movies")]
+
+
+def show(emit, i, name, about, ch, names):
+    """Writes one show made of YouTube videos and returns its card."""
+    seasons, eps, trailers = ch.get("videos", {}), [], []
+    if not any(seasons.values()):
+        return None
+    first = next(v[0][0] for v in seasons.values() if v)
+    base = {"id": i, "type": "series", "name": name, "description": about, "posterShape": "square" if ch.get("logo") else "landscape",
+            "poster": ch.get("logo") or f"https://i.ytimg.com/vi/{first}/hqdefault.jpg"}
+    for n, vids in sorted(seasons.items()):
+        for e, (yt, title, _) in enumerate(vids, 1):
+            thumb = f"https://i.ytimg.com/vi/{yt}/hqdefault.jpg"
+            # the video is part of the id, so a resume point stays with it when the order changes
+            vid = f"{i}:{yt}:{n}"
+            eps.append({"id": vid, "title": title, "season": int(n), "episode": e, "released": "2020-01-01T12:00:00.000Z", "thumbnail": thumb})
+            emit(f"stream/series/{vid}", {"streams": [{"name": "YouTube", "title": title, "description": title, "ytId": yt, "behaviorHints": {"bingeGroup": i}}]})
+            if yt not in {t["ytId"] for t in trailers}:
+                trailers.append({"type": names[int(n) - 1], "source": yt, "ytId": yt, "title": title, "name": title, "thumbnail": thumb})
+    emit(f"meta/series/{i}", {"meta": {**base, "background": f"https://i.ytimg.com/vi/{first}/maxresdefault.jpg", "videos": eps, "trailers": trailers,
+                                       "trailerStreams": [{"title": t["title"], "name": t["title"], "ytId": t["ytId"]} for t in trailers]}})
+    return base
+
+
+def ramadan_near():
+    """From six weeks before Ramadan until a week after it."""
+    from movies import RAMADAN as dates
+    d = lambda s, n: str(dt.date.fromisoformat(s) + dt.timedelta(days=n))
+    return any(d(a, -42) <= str(u.NOW.date()) <= d(b, 7) for a, b in dates.values())
 
 
 def build(db):
@@ -170,33 +235,17 @@ def build(db):
     def emit(path, obj):
         files[path + ".json"] = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
-    for row, group, names in (("channels-ar", ARABIC, ("الأكثر مشاهدة", "الجديد")), ("channels-islamic", ISLAMIC, ("الأكثر مشاهدة", "الجديد")), ("channels-en", ENGLISH, ("Most watched", "New"))):
-        rows[row] = []
-        for slug, (_, name, about) in group.items():
-            seasons = (db["channels"].get(slug) or {}).get("videos", {})
-            if not any(seasons.values()):
-                continue
-            i, eps, trailers = f"kids:{slug}", [], []
-            first = next(v[0][0] for v in seasons.values() if v)
-            base = {"id": i, "type": "series", "name": name, "description": about, "posterShape": "square" if db["channels"][slug].get("logo") else "landscape",
-                    "poster": db["channels"][slug].get("logo") or f"https://i.ytimg.com/vi/{first}/hqdefault.jpg"}
-            for n, vids in sorted(seasons.items()):
-                for e, (yt, title, _) in enumerate(vids, 1):
-                    thumb = f"https://i.ytimg.com/vi/{yt}/hqdefault.jpg"
-                    # the video is part of the id, so a resume point stays with it when the order changes
-                    vid = f"{i}:{yt}:{n}"
-                    eps.append({"id": vid, "title": title, "season": int(n), "episode": e, "released": "2020-01-01T12:00:00.000Z", "thumbnail": thumb})
-                    emit(f"stream/series/{vid}", {"streams": [{"name": "YouTube", "title": title, "description": title, "ytId": yt, "behaviorHints": {"bingeGroup": i}}]})
-                    if yt not in {t["ytId"] for t in trailers}:
-                        trailers.append({"type": names[int(n) - 1], "source": yt, "ytId": yt, "title": title, "name": title, "thumbnail": thumb})
-            emit(f"meta/series/{i}", {"meta": {**base, "background": f"https://i.ytimg.com/vi/{first}/maxresdefault.jpg", "videos": eps, "trailers": trailers,
-                                               "trailerStreams": [{"title": t["title"], "name": t["title"], "ytId": t["ytId"]} for t in trailers]}})
-            rows[row].append(base)
+    ar, en = ("الأكثر مشاهدة", "الجديد"), ("Most watched", "New")
+    for row, group, names in (("ramadan", RAMADAN if ramadan_near() else {}, ("رمضان",)), ("channels-ar", ARABIC, ar), ("channels-islamic", ISLAMIC, ar),
+                              ("channels-en", ENGLISH, en), ("bedtime", BEDTIME, ("Bedtime",))):
+        cards = [show(emit, f"kids:{slug}", x[-2] if row not in ("ramadan", "bedtime") else x[0], x[-1] if row not in ("ramadan", "bedtime") else x[1],
+                      db["channels"].get(slug) or {}, names) for slug, x in group.items()]
+        rows[row] = [c for c in cards if c]
     have = [r for r in ROWS if rows.get(r[1])]
     for kind, cid, _ in have:
         emit(f"catalog/{kind}/{cid}", {"metas": rows[cid]})
     res = [{"name": n, "types": ["series"], "idPrefixes": ["kids:"]} for n in ("meta", "stream")]
-    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.1.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
+    emit("manifest", {"id": "com.mjcoding99.kids", "version": "1.2.0", "name": "Kids", "description": "Arabic and English channels, cartoons and movies for children.",
                       "logo": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f9f8.png", "types": ["series", "movie"],
                       "resources": ["catalog", *res], "catalogs": [{"type": k, "id": c, "name": n} for k, c, n in have]})
     write(OUT, files, "**/*.json")
@@ -207,13 +256,15 @@ def main():
     db = json.loads(DB.read_text("utf8")) if DB.exists() else {}
     today = str(u.NOW.date())
     if db.get("version") != VERSION:
-        db = {"version": VERSION, "channels": {}, "lists": {}}
+        db = {"version": VERSION, "channels": db.get("channels", {}), "lists": db.get("lists", {}), "listed": db.get("listed")}
     if db.get("day") != today:
         for slug, (cid, *_) in {**ARABIC, **ISLAMIC, **ENGLISH}.items():
             try:
                 db["channels"][slug] = channel(slug, cid, db["channels"].get(slug, {}))
             except Exception as e:
                 print("kept", slug, e)
+        for slug, (_, _, pids) in {**BEDTIME, **RAMADAN}.items():
+            db["channels"][slug] = playlists(slug, pids, db["channels"].get(slug, {}))
         db["day"] = today
     if not db["lists"] or u.NOW.weekday() == 0 and db.get("listed") != today:
         try:
@@ -225,7 +276,7 @@ def main():
     for k, v in db["lists"].items():
         print("KIDS", k, [t["name"] for t in v])
     for k, v in db["channels"].items():
-        print("KIDS", k, bool(v.get("logo")), {n: len(x) for n, x in v["videos"].items()}, [x[1][:45] for x in v["videos"]["1"][:3]])
+        print("KIDS", k, bool(v.get("logo")), {n: len(x) for n, x in v["videos"].items()}, [x[1][:45] + " " + str(x[2]) for x in v["videos"]["1"][:4]])
 
 
 if __name__ == "__main__":

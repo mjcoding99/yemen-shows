@@ -369,9 +369,11 @@ def build(db, cfg):
     latest = previews[0][0] if previews else 0
     emit("catalog/series/yemen-latest", {"metas": [p[2] for p in previews if p[0] == latest]})
     emit("catalog/series/yemen-all", {"metas": [p[2] for p in previews]})
+    import movies  # here, because movies.py and kids.py import this file
+    extra = movies.build(emit)
     prefixes = ["yemen:", "tmdb:"] + sorted(imdb_ids)
     emit("manifest", {
-        "id": "com.mjcoding99.yemenshows", "version": "1.2.0", "name": "Yemen Shows",
+        "id": "com.mjcoding99.yemenshows", "version": "1.3.0", "name": "Yemen Shows",
         "description": "Yemeni series, linked to the episodes their channels publish on YouTube.",
         "logo": "https://flagcdn.com/w320/ye.png", "types": ["series", "movie"],
         "resources": ["catalog", {"name": "meta", "types": ["series"], "idPrefixes": prefixes},
@@ -380,7 +382,7 @@ def build(db, cfg):
                      {"type": "series", "id": "yemen-all", "name": "Yemeni Shows"},
                      # Help Me Choose's questions (ask.py): listed here because this add-on is first, so they top the Search results
                      *({"type": t, "id": "ask", "name": "Help Me Choose", "extra": [{"name": "search", "isRequired": True}],
-                        "extraSupported": ["search"], "extraRequired": ["search"]} for t in ("movie", "series"))],
+                        "extraSupported": ["search"], "extraRequired": ["search"]} for t in ("movie", "series")), *extra],
         "behaviorHints": {"configurable": False}})
     files[".nojekyll"] = ""
     files["index.html"] = ("<!doctype html><meta charset=utf-8><title>Yemen Shows</title><body style='font:16px system-ui;max-width:40em;margin:3em auto'>"
