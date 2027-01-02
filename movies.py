@@ -12,6 +12,7 @@ import update as u
 
 DB, VERSION, MORE = u.ROOT / "data" / "movies.json", 1, 60
 TODAY = u.NOW.date()
+EXPLICIT = re.compile(r"^(Fifty Shades|American Pie|Nymphomaniac|Kids$|Blue Is the Warmest|Blue Velvet|sex, lies|Wild at Heart)")
 OUT_NOW = str(TODAY - dt.timedelta(days=30))  # a film needs a few weeks before it has links
 ARABIC = re.compile(r"[\u0600-\u06ff]")
 
@@ -54,7 +55,7 @@ def details(ids, kind="movie", lang="en-US"):
         except Exception:
             return None
     with ThreadPoolExecutor(8) as ex:
-        return [d for d in ex.map(one, dict.fromkeys(ids)) if d and d.get("poster_path")]
+        return [d for d in ex.map(one, dict.fromkeys(ids)) if d and d.get("poster_path") and not EXPLICIT.search(d.get("title") or "")]
 
 
 def discover(pages, kind="movie", **q):
@@ -121,7 +122,7 @@ def more(db):
     out = {}
     for _, name, ids in sorted(found, reverse=True)[:MORE]:
         got = in_order(ids)
-        if len(got) >= 3 and name not in SERIES:
+        if len(got) >= 3 and name not in SERIES and not EXPLICIT.search(name):
             out[name] = got
     return out
 

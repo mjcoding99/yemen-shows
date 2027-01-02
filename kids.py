@@ -65,6 +65,7 @@ ENGLISH = {
 BEDTIME = {
     "sleep-adam": ("تهويدات آدم ومشمش", "أغاني هادئة قبل النوم", ["PLrSBSFHjB6e38VAmwnZVy9xMp80vW0NR9"]),
     "sleep-pocoyo-ar": ("حواديت بوكويو قبل النوم", "قصص هادئة بالعربي", ["PLM-3NKff82OBpxelflipQLTLbkcM617S-", "PLM-3NKff82OCjXZjp3T_CwK7F9XC4WO4P"]),
+    "sleep-quran": ("قصار السور قبل النوم", "المصحف المعلم للأطفال", ["UULPsciiPEQCUN-uos-crZAsPg"]),
     "sleep-supersimple": ("Super Simple Lullabies", "Calm songs for falling asleep", ["PLdkj6XH8GYPTOoIkfvhzIoaYccAhxB-Lf", "PLdkj6XH8GYPQjrlk0Jwr2QtmBNOFSl6sG"]),
     "sleep-cocomelon": ("CoComelon Bedtime", "Sleepy songs and winding down", ["PLT1rvk7Trkw4xhf8RoM8uVgfeVOLx2mzO", "PLT1rvk7Trkw61XTxvuIJW3DJxg70is1G6"]),
     "sleep-heybear": ("Hey Bear Bedtime", "Slow shapes and soft music for babies", ["PLNT83Pmw8EuLQ_rH2buFSBBLCvIGoZMNV", "PLNT83Pmw8EuJt36S1wUiT-EdbQzVyGgNn"]),
