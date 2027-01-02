@@ -28,7 +28,29 @@ SERIES = {
     "ولاد رزق": ([629064], [362739, 620371, 629040]), "الفيل الأزرق": ([599668], [289510, 599672]), "الجزيرة": ([466185], [58476, 300810]),
     "عمر وسلمى": ([], [57405, 57407, 103427]),
     "Toy Story": ([10194], []), "Shrek": ([2150], []), "Ice Age": ([8354], []), "Despicable Me and Minions": ([86066, 544669], []),
-    "How to Train Your Dragon": ([89137], []), "Kung Fu Panda": ([77816], []), "Cars": ([87118], []), "Home Alone": ([9888], [])}
+    "How to Train Your Dragon": ([89137], []), "Kung Fu Panda": ([77816], []), "Cars": ([87118], []), "Home Alone": ([9888], []),
+    "The Terminator": ([528], []), "Avatar": ([87096], []), "Indiana Jones": ([84], []), "Back to the Future": ([264], []), "Transformers": ([8650], [])}
+# TV shows that belong to a series; Marvel's come from TMDB by themselves
+SHOWS = {
+    "Star Wars": [("The Mandalorian", 2019), ("The Book of Boba Fett", 2021), ("Obi-Wan Kenobi", 2022), ("Andor", 2022), ("Ahsoka", 2023), ("The Acolyte", 2024), ("Star Wars: Skeleton Crew", 2024),
+                  ("Star Wars: The Clone Wars", 2008), ("Star Wars Rebels", 2014), ("Star Wars: The Bad Batch", 2021), ("Star Wars: Visions", 2021), ("Star Wars: Tales of the Jedi", 2022)],
+    "Lord of the Rings": [("The Lord of the Rings: The Rings of Power", 2022)], "John Wick": [("The Continental: From the World of John Wick", 2023)], "Dune": [("Dune: Prophecy", 2024)],
+    "Harry Potter": [("Harry Potter", 2026), ("Harry Potter", 2027)], "Jurassic Park": [("Jurassic World Camp Cretaceous", 2020), ("Jurassic World: Chaos Theory", 2024)], "Fast and Furious": [("Fast & Furious Spy Racers", 2019)],
+    "The Terminator": [("Terminator: The Sarah Connor Chronicles", 2008), ("Terminator Zero", 2024)], "X-Men": [("X-Men '97", 2024), ("X-Men", 1992), ("The Gifted", 2017)],
+    "Spider-Man": [("Your Friendly Neighborhood Spider-Man", 2025), ("The Spectacular Spider-Man", 2008), ("Spider-Man", 1994)], "Bourne": [("Treadstone", 2019)], "Taken": [("Taken", 2017)],
+    "The Equalizer": [("The Equalizer", 2021), ("The Equalizer", 1985)], "Mission Impossible": [("Mission: Impossible", 1966), ("Mission: Impossible", 1988)], "The Dark Knight": [],
+    "Indiana Jones": [("The Young Indiana Jones Chronicles", 1992)], "Cars": [("Cars on the Road", 2022)], "Toy Story": [("Forky Asks a Question", 2019)], "Shrek": [("The Adventures of Puss in Boots", 2015)],
+    "How to Train Your Dragon": [("DreamWorks Dragons", 2012), ("Dragons: Race to the Edge", 2015)], "Kung Fu Panda": [("Kung Fu Panda: Legends of Awesomeness", 2011), ("Kung Fu Panda: The Dragon Knight", 2022)],
+    "Ice Age": [("Ice Age: Scrat Tales", 2022)], "Back to the Future": [("Back to the Future", 1991)], "Transformers": [("Transformers: Prime", 2010), ("Transformers: EarthSpark", 2022)]}
+# When the story happens rather than when it came out; films not named here go at the end
+STORY = {
+    "Marvel": ["Captain America: The First Avenger", "Captain Marvel", "Iron Man", "Iron Man 2", "The Incredible Hulk", "Thor", "The Avengers", "Thor: The Dark World", "Iron Man 3", "Captain America: The Winter Soldier",
+               "Guardians of the Galaxy", "Guardians of the Galaxy Vol. 2", "Avengers: Age of Ultron", "Ant-Man", "Captain America: Civil War", "Black Widow", "Black Panther", "Spider-Man: Homecoming", "Doctor Strange",
+               "Thor: Ragnarok", "Ant-Man and the Wasp", "Avengers: Infinity War", "Avengers: Endgame", "Shang-Chi and the Legend of the Ten Rings", "Spider-Man: Far From Home", "Spider-Man: No Way Home", "Eternals",
+               "Doctor Strange in the Multiverse of Madness", "Black Panther: Wakanda Forever", "Thor: Love and Thunder", "Werewolf by Night", "Ant-Man and the Wasp: Quantumania", "Guardians of the Galaxy Vol. 3", "The Marvels",
+               "Deadpool & Wolverine", "Captain America: Brave New World", "Thunderbolts*", "The Fantastic 4: First Steps"],
+    "Star Wars": ["Star Wars: Episode I - The Phantom Menace", "Star Wars: Episode II - Attack of the Clones", "Star Wars: Episode III - Revenge of the Sith", "Solo: A Star Wars Story", "Rogue One: A Star Wars Story", "Star Wars",
+                  "The Empire Strikes Back", "Return of the Jedi", "The Mandalorian and Grogu", "Star Wars: The Force Awakens", "Star Wars: The Last Jedi", "Star Wars: The Rise of Skywalker"]}
 # Wikidata ids; winners are added there within days of the ceremony
 AWARDS = {"Oscars Best Picture": "Q102427", "Oscars Best Animated": "Q106800", "Oscars Best International": "Q105304", "Cannes Palme d'Or": "Q179808"}
 RAMADAN = {2026: ("2026-02-18", "2026-03-19"), 2027: ("2027-02-08", "2027-03-09"), 2028: ("2028-01-28", "2028-02-25"),
@@ -124,6 +146,52 @@ def series(db):
             print("kept", name, e)
             got = []
         out[name] = got if len(got) >= len(db["series"].get(name, [])) - 1 and got else db["series"].get(name, [])
+    return out
+
+
+def shows(db):
+    def one(name, year):
+        try:
+            hits = u.tmdb("search/tv", query=name, first_air_date_year=year, language="en-US")["results"]
+        except Exception:
+            return None
+        return next((x["id"] for x in hits if u.key(x["name"]) == u.key(name)), hits[0]["id"] if hits and u.key(name) in u.key(hits[0]["name"]) else None)
+    out = {}
+    for name, wanted in {"Marvel": None, **SHOWS}.items():
+        ids = [x["id"] for x in discover(3, "tv", with_keywords="180547", **{"vote_count.gte": 100})] if wanted is None else [one(*w) for w in wanted]
+        found = [d for d in details([i for i in ids if i], "tv") if "" < (d.get("first_air_date") or "") <= str(TODAY)]
+        out[name] = [film(d) for d in sorted(found, key=lambda d: d["first_air_date"])]
+    return {k: v for k, v in out.items() if v}
+
+
+def art(db):
+    """Poster, background and title logo for every series tile."""
+    out = {}
+    for name, (cols, _) in SERIES.items():
+        films = db["series"].get(name) or []
+        cid = cols[0] if cols else 86311 if name == "Marvel" else None
+        lang = "ar" if ARABIC.search(name) else "en"
+        col = {}
+        if cid:
+            try:
+                col = u.tmdb(f"collection/{cid}", language=lang)
+            except Exception:
+                pass
+        logo, back = None, col.get("backdrop_path")
+        for f in films[:3]:
+            try:
+                i = next((x for x in u.tmdb(f"find/{f['id']}", external_source="imdb_id")["movie_results"]), None)
+                back = back or (i or {}).get("backdrop_path")
+                logos = u.tmdb(f"movie/{i['id']}/images", include_image_language=lang)["logos"] if i else []
+                if logos:
+                    logo = logos[0]["file_path"]
+                    break
+            except Exception:
+                continue
+        out[name] = {"poster": col.get("poster_path") or (films[0]["poster"].rsplit("/", 1)[-1] if films else None), "back": back, "logo": logo, "own": bool(col.get("poster_path"))}
+        for k in ("poster",):
+            if out[name][k] and not out[name][k].startswith("/"):
+                out[name][k] = "/" + out[name][k]
     return out
 
 
@@ -259,17 +327,19 @@ def main():
         failed.append(label)
         return keep
 
-    if db.get("day") != day:
+    if db.get("day") != day or not set(SERIES) <= set(db["series"]):
         db["series"] = attempt("series", lambda: series(db), db["series"])
         y = ramadan_year()
         db["lists"]["ramadan"] = {"Arab Series": attempt("ramadan", lambda: ramadan_shows(y), db["lists"].get("ramadan", {}).get("Arab Series", [])),
                                   "Last Ramadan": attempt("last ramadan", lambda: ramadan_shows(y - 1), db["lists"].get("ramadan", {}).get("Last Ramadan", [])) if y - 1 in RAMADAN else []}
         db["quran"] = attempt("quran", lambda: reciters(db["quran"]), db["quran"])
         db["day"] = day
-    if db.get("week") != week or "browse" not in db["lists"]:
+    if db.get("week") != week or not {"art", "shows"} <= set(db):
         for label, fn in (("browse", lambda: by_genre(db)), ("movie-night", movie_night), ("family-night", family_night), ("classics", classics)):
             db["lists"][label] = attempt(label, fn, db["lists"].get(label, {}))
         db["lists"]["awards"] = {k: attempt(k, lambda: winners(q), db["lists"].get("awards", {}).get(k, [])) for k, q in AWARDS.items()}
+        db["shows"] = attempt("shows", lambda: shows(db), db.get("shows", {}))
+        db["art"] = attempt("art", lambda: art(db), db.get("art", {}))
         db["more"] = attempt("more", lambda: more(db), db["more"])
         db["week"] = None if failed else week
     DB.write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")) + "\n", "utf8")
@@ -280,12 +350,15 @@ def main():
     for c, opts in db["lists"].items():
         for k, v in opts.items():
             print("MOVIES", c, "/", k, len(v), [t["name"] for t in v][:60])
+    for k, v in db.get("shows", {}).items():
+        print("TV", k, [(t["name"], t["releaseInfo"]) for t in v])
+    print("ART", {k: [bool(v["poster"]), v["own"], bool(v["back"]), bool(v["logo"])] for k, v in db.get("art", {}).items() if not (v["own"] and v["back"] and v["logo"])})
     for k, v in db["quran"].items():
         print("MOVIES quran", k, bool(v.get("logo")), {n: [x[1][:60] + " " + str(x[2]) for x in y[:6]] for n, y in v["videos"].items()})
     return 0
 
 
-ROWS = [("movie", "movie-series", "Saga"), ("movie", "movie-night", "Movie Night"), ("movie", "family-night", "Family Night"),
+ROWS = [("movie", "movie-series", "Movie Series"), ("series", "movie-series", "TV Series"), ("movie", "movie-night", "Movie Night"), ("movie", "family-night", "Family Night"),
         ("movie", "classics", "Arabic Classics"), ("movie", "awards", "Award Winners"), ("series", "ramadan", "Ramadan")]
 
 
@@ -306,7 +379,10 @@ def build(emit):
     lists.setdefault("ramadan", {})["Quran"] = reciters
     entries = []
     names = {**{k: v[0] for k, v in SERVICES.items()}, "decades": "Decades", "tv-genres": "TV Genres", "yemen-tmdb": "Yemen"}
-    rows = [(kind, cid, name, lists.get(cid, {})) for kind, cid, name in ROWS]
+    for name, order in STORY.items():
+        films = db["series"].get(name, [])
+        lists["movie-series"][f"{name} Story Order"] = sorted(films, key=lambda t: order.index(t["name"]) if t["name"] in order else len(order))
+    rows = [(kind, cid, name, db.get("shows", {}) if (kind, cid) == ("series", "movie-series") else lists.get(cid, {})) for kind, cid, name in ROWS]
     rows += [("movie" if k.endswith(".movie") else "series", k.split(".")[0], names[k.split(".")[0]], v) for k, v in browse.items()]
     for kind, cid, name, opts in rows:
         opts = {k: v for k, v in opts.items() if v}
